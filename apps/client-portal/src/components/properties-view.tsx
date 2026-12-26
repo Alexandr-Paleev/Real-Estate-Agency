@@ -42,6 +42,12 @@ const VILLA_IMAGES = [
   'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800',
 ];
 
+const FILTER_LABELS = {
+  ALL: { EN: 'All', RU: 'Все', TH: 'ทั้งหมด' },
+  VILLA: { EN: 'Villa', RU: 'Виллы', TH: 'วิลล่า' },
+  CONDO: { EN: 'Condo', RU: 'Кондо', TH: 'คอนโด' },
+};
+
 function getPropertyImage(index: number): string {
   return VILLA_IMAGES[index % VILLA_IMAGES.length];
 }
@@ -82,7 +88,11 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
     <>
       {isRefetching && (
         <div className="fixed top-4 right-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm animate-pulse z-50">
-          Обновление...
+          {lang === 'RU'
+            ? 'Обновление...'
+            : lang === 'TH'
+              ? 'กำลังอัปเดต...'
+              : 'Updating...'}
         </div>
       )}
 
@@ -98,8 +108,11 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
                 : 'Available Properties'}
           </h2>
           <p className="text-muted-foreground text-sm">
-            {filteredProperties.length}{' '}
-            {lang === 'RU' ? 'объектов найдено' : 'properties found'}
+            {lang === 'RU'
+              ? `Найдено объектов: ${filteredProperties.length}`
+              : lang === 'TH'
+                ? `พบ ${filteredProperties.length} รายการ`
+                : `${filteredProperties.length} properties found`}
           </p>
         </div>
 
@@ -110,13 +123,12 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
               variant={filterType === type ? 'default' : 'ghost'}
               size="sm"
               onClick={() => setFilterType(type)}
-              className="capitalize"
             >
-              {type === 'ALL'
-                ? lang === 'RU'
-                  ? 'Все'
-                  : 'All'
-                : type.toLowerCase()}
+              {
+                FILTER_LABELS[type][
+                  lang === 'RU' || lang === 'TH' ? lang : 'EN'
+                ]
+              }
             </Button>
           ))}
         </div>
@@ -126,7 +138,9 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
         <div className="text-center py-24 border-2 border-dashed rounded-xl text-muted-foreground">
           {lang === 'RU'
             ? 'Нет объектов по вашему запросу'
-            : 'No properties found for this filter'}
+            : lang === 'TH'
+              ? 'ไม่พบอสังหาริมทรัพย์ตามตัวกรองนี้'
+              : 'No properties found for this filter'}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -165,7 +179,12 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
                     {formatPrice(property.price)}
                   </p>
                   <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                    Details →
+                    {lang === 'RU'
+                      ? 'Подробнее'
+                      : lang === 'TH'
+                        ? 'รายละเอียด'
+                        : 'Details'}{' '}
+                    →
                   </span>
                 </CardFooter>
               </Card>
