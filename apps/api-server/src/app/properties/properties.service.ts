@@ -55,6 +55,10 @@ export class PropertiesService {
     return this.mapProperty(property, lang);
   }
 
+  async exists(id: string) {
+    return (await this.prisma.property.count({ where: { id } })) > 0;
+  }
+
   async update(
     id: string,
     data: { title?: string; price?: number },
