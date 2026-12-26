@@ -1,4 +1,5 @@
 import { Header } from '@/components/header';
+import { InquiryForm } from '@/components/inquiry-form';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -136,34 +137,7 @@ export default async function PropertyPage({
               </p>
             </div>
 
-            <div className="mt-auto p-6 bg-muted/50 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6">
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">
-                  {lang === 'RU'
-                    ? 'Заинтересовал объект?'
-                    : lang === 'TH'
-                      ? 'สนใจอสังหาริมทรัพย์นี้ไหม'
-                      : 'Interested in this property?'}
-                </p>
-                <p className="font-bold text-lg">
-                  {lang === 'RU'
-                    ? 'Свяжитесь с нашим агентом'
-                    : lang === 'TH'
-                      ? 'ติดต่อตัวแทนของเราวันนี้'
-                      : 'Contact our agent today'}
-                </p>
-              </div>
-              <Button
-                size="lg"
-                className="w-full md:w-auto px-12 py-6 text-lg rounded-xl"
-              >
-                {lang === 'RU'
-                  ? 'Оставить заявку'
-                  : lang === 'TH'
-                    ? 'สอบถามเลย'
-                    : 'Inquire Now'}
-              </Button>
-            </div>
+            <InquiryForm propertyId={property.id} lang={lang} />
           </div>
         </div>
       </main>

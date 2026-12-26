@@ -22,6 +22,17 @@ model Property {
   
   translations Translation[]
   images       PropertyImage[]
+  inquiries    Inquiry[]
+}
+
+model Inquiry {
+  id         String   @id @default(uuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  name       String
+  contact    String   // free text: a phone, an e-mail or a messenger
+  message    String
+  createdAt  DateTime @default(now())
 }
 
 model PropertyImage {
