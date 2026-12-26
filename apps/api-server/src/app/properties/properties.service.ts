@@ -105,12 +105,18 @@ export class PropertiesService {
     const revalidateSecret = process.env.REVALIDATE_SECRET;
 
     if (revalidateSecret) {
-      try {
-        await fetch(
-          `${clientPortalUrl}/api/revalidate?tag=properties&secret=${revalidateSecret}`,
-        );
-      } catch (error) {
-        console.error('Failed to revalidate cache:', error);
+      // The list has one cache tag, each property's own page has another.
+      const tags = ['properties'];
+      if (updatedProperty) tags.push(`property-${updatedProperty.slug}`);
+
+      for (const tag of tags) {
+        try {
+          await fetch(
+            `${clientPortalUrl}/api/revalidate?tag=${tag}&secret=${revalidateSecret}`,
+          );
+        } catch (error) {
+          console.error('Failed to revalidate cache:', error);
+        }
       }
     }
 
