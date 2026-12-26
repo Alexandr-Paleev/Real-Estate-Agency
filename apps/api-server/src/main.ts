@@ -13,9 +13,11 @@ async function bootstrap() {
   app.setGlobalPrefix(globalPrefix);
 
   app.enableCors({
-    origin: true,
+    origin: [
+      process.env.CLIENT_PORTAL_URL || 'http://localhost:4200',
+      process.env.ADMIN_PANEL_URL || 'http://localhost:4300',
+    ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    credentials: true,
   });
 
   const port = process.env.PORT || 3000;

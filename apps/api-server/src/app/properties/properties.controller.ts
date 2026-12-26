@@ -5,10 +5,12 @@ import {
   Patch,
   Param,
   Query,
+  UseGuards,
   UsePipes,
   NotFoundException,
 } from '@nestjs/common';
 import { PropertiesService } from './properties.service';
+import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { propertySchema } from '@real-estate-agency/db';
 
@@ -29,6 +31,7 @@ export class PropertiesController {
   }
 
   @Patch(':id')
+  @UseGuards(AdminGuard)
   @UsePipes(new ZodValidationPipe(propertySchema.partial()))
   async update(
     @Param('id') id: string,
