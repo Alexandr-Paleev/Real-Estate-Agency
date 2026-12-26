@@ -6,6 +6,7 @@ import {
   Param,
   Query,
   UsePipes,
+  NotFoundException,
 } from '@nestjs/common';
 import { PropertiesService } from './properties.service';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -21,17 +22,22 @@ export class PropertiesController {
   }
 
   @Get(':slug')
-  findBySlug(@Param('slug') slug: string, @Query('lang') lang: string) {
-    return this.propertiesService.findBySlug(slug, lang);
+  async findBySlug(@Param('slug') slug: string, @Query('lang') lang: string) {
+    const property = await this.propertiesService.findBySlug(slug, lang);
+    if (!property) throw new NotFoundException('Property not found');
+    return property;
   }
 
   @Patch(':id')
   @UsePipes(new ZodValidationPipe(propertySchema.partial()))
-  update(
+  async update(
     @Param('id') id: string,
     @Body() body: { title?: string; price?: number },
     @Query('lang') lang = 'EN',
   ) {
+    if (!(await this.propertiesService.exists(id))) {
+      throw new NotFoundException('Property not found');
+    }
     return this.propertiesService.update(id, body, lang);
   }
 }
