@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+
+/* The colors behind bg-primary, text-muted-foreground and the like. */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-primary: #0d6b64;
+  --color-primary-foreground: #ffffff;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #475569;
+  --color-accent: #ccfbf1;
+  --color-accent-foreground: #115e59;
+  --color-border: #e2e8f0;
+  --color-input: #cbd5e1;
+  --color-ring: #0d6b64;
+}
+
+@layer base {
+  /* Without this Tailwind 4 draws borders in the color of the text. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
