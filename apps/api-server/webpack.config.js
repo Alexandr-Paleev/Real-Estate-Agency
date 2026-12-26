@@ -10,7 +10,14 @@ module.exports = {
     filename: 'main.js',
     clean: true,
   },
-  externals: [nodeExternals()],
+  externals: [
+    nodeExternals({
+      // npm workspaces hoist the dependencies to the root.
+      modulesDir: join(__dirname, '../../node_modules'),
+      // This one is TypeScript source, not a built package: bundle it.
+      allowlist: ['@real-estate-agency/db'],
+    }),
+  ],
   module: {
     rules: [
       {
@@ -22,6 +29,12 @@ module.exports = {
   },
   resolve: {
     extensions: ['.ts', '.js'],
+    alias: {
+      '@real-estate-agency/db$': join(
+        __dirname,
+        '../../libs/shared/db/src/index.ts',
+      ),
+    },
   },
   devtool: process.env.NODE_ENV === 'production' ? false : 'source-map',
 };
