@@ -52,7 +52,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 
 4. Initialize the database:
    ```bash
-   npx prisma generate --schema=libs/shared/db/prisma/schema.prisma
+   npx prisma db push --schema=libs/shared/db/prisma/schema.prisma
    npm run db:seed
    ```
 
