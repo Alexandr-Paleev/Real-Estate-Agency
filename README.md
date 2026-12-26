@@ -48,7 +48,9 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
    ```
 
 3. Set up environment variables:
-   Create a `.env` file in the root based on `.env.example`.
+   Create a `.env` file in the root based on `.env.example`. Set `ADMIN_PASSWORD` (at least 12 characters) to log in to the admin panel.
+
+   Do this before the next step: the API finds the file through the Prisma client. If you add `.env` later, run step 4's first command again.
 
 4. Initialize the database:
    ```bash

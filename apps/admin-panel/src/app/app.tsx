@@ -1,12 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Edit, Plus, X, Save } from 'lucide-react';
+import { Edit, LogOut, Plus, X, Save } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  propertySchema,
-  type PropertyFormData,
-} from '@real-estate-agency/db';
+import { propertySchema, type PropertyFormData } from '@real-estate-agency/db';
+import { Login } from './login';
+import { forgetToken, getToken } from './session';
 
 interface Property {
   id: string;
@@ -26,6 +25,8 @@ const fetchProperties = async (): Promise<Property[]> => {
   return res.json();
 };
 
+class LoginEndedError extends Error {}
+
 const updateProperty = async (data: {
   id: string;
   title: string;
@@ -35,9 +36,11 @@ const updateProperty = async (data: {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
+      Authorization: `Bearer ${getToken()}`,
     },
     body: JSON.stringify({ title: data.title, price: data.price }),
   });
+  if (res.status === 401) throw new LoginEndedError();
   if (!res.ok) {
     throw new Error('Failed to update property');
   }
@@ -45,6 +48,22 @@ const updateProperty = async (data: {
 };
 
 export function App() {
+  const [loggedIn, setLoggedIn] = useState(() => getToken() !== null);
+  const [notice, setNotice] = useState('');
+
+  const logOut = (reason: string) => {
+    forgetToken();
+    setNotice(reason);
+    setLoggedIn(false);
+  };
+
+  if (!loggedIn) {
+    return <Login notice={notice} onLogin={() => setLoggedIn(true)} />;
+  }
+  return <Properties onLogOut={logOut} />;
+}
+
+function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
   const queryClient = useQueryClient();
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(
     null,
@@ -77,9 +96,15 @@ export function App() {
       setSelectedProperty(null);
       reset();
     },
+    onError: (error) => {
+      if (error instanceof LoginEndedError) {
+        onLogOut('Your login has ended. Log in again: the edit was not saved.');
+      }
+    },
   });
 
   const handleEditClick = (property: Property) => {
+    mutation.reset();
     setSelectedProperty(property);
     reset({
       title: property.title,
@@ -119,10 +144,19 @@ export function App() {
       <header className="bg-white shadow">
         <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
           <h1 className="text-3xl font-bold text-gray-900">Admin Panel</h1>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
-            <Plus size={20} />
-            Add Property
-          </button>
+          <div className="flex items-center gap-3">
+            <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+              <Plus size={20} />
+              Add Property
+            </button>
+            <button
+              onClick={() => onLogOut('')}
+              className="text-gray-600 hover:text-gray-900 px-2 py-2 flex items-center gap-2"
+            >
+              <LogOut size={20} />
+              Log out
+            </button>
+          </div>
         </div>
       </header>
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
@@ -233,6 +267,12 @@ export function App() {
                   </span>
                 )}
               </div>
+
+              {mutation.error && (
+                <p role="alert" className="text-red-600 text-sm">
+                  {mutation.error.message}
+                </p>
+              )}
 
               <div className="mt-8 flex justify-end gap-3">
                 <button
