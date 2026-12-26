@@ -1,5 +1,6 @@
 import { Header } from '@/components/header';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 
 interface Property {
@@ -21,20 +22,17 @@ async function getProperty(
   slug: string,
   lang: string,
 ): Promise<Property | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/properties/${slug}?lang=${lang}`, {
-      next: { tags: [`property-${slug}`] },
-    });
+  const res = await fetch(`${API_URL}/api/properties/${slug}?lang=${lang}`, {
+    next: { tags: [`property-${slug}`] },
+  });
 
-    if (!res.ok) {
-      return null;
-    }
+  if (res.status === 404) return null;
+  // A failing API does not mean the property is gone: no 404 for that.
+  if (!res.ok) throw new Error(`Failed to fetch property: ${res.status}`);
 
-    return res.json();
-  } catch (error) {
-    console.error('Error fetching property:', error);
-    return null;
-  }
+  // An empty body means there is no such property either.
+  const body = await res.text();
+  return body ? JSON.parse(body) : null;
 }
 
 export default async function PropertyPage({
@@ -48,16 +46,7 @@ export default async function PropertyPage({
   const { lang = 'EN' } = searchParams;
   const property = await getProperty(slug, lang);
 
-  if (!property) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <h1 className="text-2xl font-bold mb-4">Property Not Found</h1>
-        <Link href={`/?lang=${lang}`}>
-          <Button>Back to Listings</Button>
-        </Link>
-      </div>
-    );
-  }
+  if (!property) notFound();
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
