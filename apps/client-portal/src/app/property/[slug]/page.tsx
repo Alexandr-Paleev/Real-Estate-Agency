@@ -64,7 +64,12 @@ export default async function PropertyPage({
         <div className="mb-6">
           <Link href={`/?lang=${lang}`}>
             <Button variant="outline" size="sm">
-              ← {lang === 'RU' ? 'Назад к списку' : 'Back to Listings'}
+              ←{' '}
+              {lang === 'RU'
+                ? 'Назад к списку'
+                : lang === 'TH'
+                  ? 'กลับไปที่รายการ'
+                  : 'Back to Listings'}
             </Button>
           </Link>
         </div>
@@ -120,7 +125,11 @@ export default async function PropertyPage({
 
             <div className="prose prose-lg max-w-none text-muted-foreground mb-12">
               <h3 className="text-foreground font-bold mb-4">
-                {lang === 'RU' ? 'Описание' : 'Description'}
+                {lang === 'RU'
+                  ? 'Описание'
+                  : lang === 'TH'
+                    ? 'รายละเอียด'
+                    : 'Description'}
               </h3>
               <p className="leading-relaxed whitespace-pre-wrap">
                 {property.description}
@@ -132,19 +141,27 @@ export default async function PropertyPage({
                 <p className="text-sm text-muted-foreground mb-1">
                   {lang === 'RU'
                     ? 'Заинтересовал объект?'
-                    : 'Interested in this property?'}
+                    : lang === 'TH'
+                      ? 'สนใจอสังหาริมทรัพย์นี้ไหม'
+                      : 'Interested in this property?'}
                 </p>
                 <p className="font-bold text-lg">
                   {lang === 'RU'
                     ? 'Свяжитесь с нашим агентом'
-                    : 'Contact our agent today'}
+                    : lang === 'TH'
+                      ? 'ติดต่อตัวแทนของเราวันนี้'
+                      : 'Contact our agent today'}
                 </p>
               </div>
               <Button
                 size="lg"
                 className="w-full md:w-auto px-12 py-6 text-lg rounded-xl"
               >
-                {lang === 'RU' ? 'Оставить заявку' : 'Inquire Now'}
+                {lang === 'RU'
+                  ? 'Оставить заявку'
+                  : lang === 'TH'
+                    ? 'สอบถามเลย'
+                    : 'Inquire Now'}
               </Button>
             </div>
           </div>
