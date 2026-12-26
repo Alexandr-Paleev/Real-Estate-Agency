@@ -87,7 +87,7 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
   return (
     <>
       {isRefetching && (
-        <div className="fixed top-4 right-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm animate-pulse z-50">
+        <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm animate-pulse z-50">
           {lang === 'RU'
             ? 'Обновление...'
             : lang === 'TH'
