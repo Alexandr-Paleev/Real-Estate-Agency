@@ -8,7 +8,7 @@
     "dev:client": "npm run dev -w @real-estate-agency/client-portal",
     "dev:admin": "npm run dev -w @real-estate-agency/admin-panel",
     "dev:prisma": "npm run studio -w @real-estate-agency/db",
-    "build": "npm run build --workspaces",
+    "build": "npm run build --workspaces --if-present",
     "build:api": "npm run build -w @real-estate-agency/api-server",
     "build:client": "npm run build -w @real-estate-agency/client-portal",
     "build:admin": "npm run build -w @real-estate-agency/admin-panel",

@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ message: 'Missing tag param' }, { status: 400 });
   }
 
-  revalidateTag(tag, 'max');
+  revalidateTag(tag);
 
   return NextResponse.json({ revalidated: true, now: Date.now() });
 }

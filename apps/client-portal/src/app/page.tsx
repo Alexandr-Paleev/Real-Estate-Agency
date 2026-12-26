@@ -8,6 +8,8 @@ interface Property {
   price: number;
   lat?: number;
   lng?: number;
+  type: string;
+  slug: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
