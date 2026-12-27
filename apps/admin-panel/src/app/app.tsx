@@ -1,12 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Edit, LogOut, Plus, X, Save } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { propertySchema, type PropertyFormData } from '@real-estate-agency/db';
 import { AddProperty } from './add-property';
 import { Login } from './login';
 import { forgetToken, getToken } from './session';
+import { Inquiries } from './inquiries';
 
 interface Property {
   id: string;
@@ -49,19 +50,53 @@ const updateProperty = async (data: {
 };
 
 export function App() {
+  const queryClient = useQueryClient();
+  const [view, setView] = useState<'Properties' | 'Inquiries'>('Properties');
   const [loggedIn, setLoggedIn] = useState(() => getToken() !== null);
   const [notice, setNotice] = useState('');
 
   const logOut = (reason: string) => {
     forgetToken();
+    // Visitors' contacts must not stay in memory for the next person here.
+    queryClient.removeQueries({ queryKey: ['inquiries'] });
     setNotice(reason);
     setLoggedIn(false);
   };
 
+  // Closes a panel left open. Not one long timeout: it stops while a laptop
+  // sleeps.
+  useEffect(() => {
+    if (!loggedIn) return;
+    const timer = setInterval(() => {
+      if (!getToken()) logOut('Your login has ended. Log in again.');
+    }, 5000);
+    return () => clearInterval(timer);
+  });
+
   if (!loggedIn) {
     return <Login notice={notice} onLogin={() => setLoggedIn(true)} />;
   }
-  return <Properties onLogOut={logOut} />;
+  return (
+    <>
+      <nav className="bg-gray-900 px-4 sm:px-6 lg:px-8 flex gap-2">
+        {(['Properties', 'Inquiries'] as const).map((name) => (
+          <button
+            key={name}
+            onClick={() => setView(name)}
+            aria-current={view === name ? 'page' : undefined}
+            className={`px-3 py-3 text-sm font-medium border-b-2 ${view === name ? 'border-white text-white' : 'border-transparent text-gray-300 hover:text-white'}`}
+          >
+            {name}
+          </button>
+        ))}
+      </nav>
+      {view === 'Properties' ? (
+        <Properties onLogOut={logOut} />
+      ) : (
+        <Inquiries onLogOut={logOut} />
+      )}
+    </>
+  );
 }
 
 function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
