@@ -58,3 +58,7 @@ export const inquirySchema = z.object({
 });
 
 export type InquiryFormData = z.infer<typeof inquirySchema>;
+
+export const inquiryMarkSchema = z.object({ handled: z.boolean() });
+
+export type InquiryMark = z.infer<typeof inquiryMarkSchema>;
