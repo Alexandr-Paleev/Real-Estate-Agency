@@ -29,7 +29,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 
 ### Prerequisites
 
-- Node.js (v20+)
+- Node.js (v20.19+ or v22.12+)
 - npm
 
 ### Installation
