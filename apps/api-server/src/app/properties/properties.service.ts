@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { Property, Translation } from '@prisma/client';
+import type { NewPropertyFormData } from '@real-estate-agency/db';
 
 @Injectable()
 export class PropertiesService {
@@ -55,6 +57,46 @@ export class PropertiesService {
     return this.mapProperty(property, lang);
   }
 
+  async create(input: NewPropertyFormData) {
+    const { title, description, imageUrl, ...rest } = input;
+    const translations = Object.entries({ title, description }).flatMap(
+      ([field, texts]) =>
+        Object.entries(texts)
+          .filter(([, content]) => content)
+          .map(([lang, content]) => ({
+            entityType: 'Property',
+            lang,
+            field,
+            content,
+          })),
+    );
+
+    const property = await this.prisma.property.create({
+      data: {
+        ...rest,
+        slug: await this.freeSlug(title.EN),
+        status: 'AVAILABLE',
+        translations: { create: translations },
+        images: { create: { url: imageUrl } },
+      },
+      include: { translations: true, images: true },
+    });
+
+    await this.revalidate(['properties', `property-${property.slug}`]);
+    return this.mapProperty(property, 'EN');
+  }
+
+  private async freeSlug(title: string) {
+    const slug =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .slice(0, 80)
+        .replace(/^-|-$/g, '') || 'property';
+    const taken = await this.prisma.property.findUnique({ where: { slug } });
+    return taken ? `${slug}-${randomBytes(3).toString('hex')}` : slug;
+  }
+
   async exists(id: string) {
     return (await this.prisma.property.count({ where: { id } })) > 0;
   }
@@ -104,15 +146,20 @@ export class PropertiesService {
       include: { translations: true },
     });
 
+    // The list has one cache tag, each property's own page has another.
+    const tags = ['properties'];
+    if (updatedProperty) tags.push(`property-${updatedProperty.slug}`);
+    await this.revalidate(tags);
+
+    return updatedProperty;
+  }
+
+  private async revalidate(tags: string[]) {
     const clientPortalUrl =
       process.env.CLIENT_PORTAL_URL || 'http://localhost:4200';
     const revalidateSecret = process.env.REVALIDATE_SECRET;
 
     if (revalidateSecret) {
-      // The list has one cache tag, each property's own page has another.
-      const tags = ['properties'];
-      if (updatedProperty) tags.push(`property-${updatedProperty.slug}`);
-
       for (const tag of tags) {
         try {
           await fetch(
@@ -123,7 +170,5 @@ export class PropertiesService {
         }
       }
     }
-
-    return updatedProperty;
   }
 }

@@ -14,7 +14,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 ## ✨ Features
 
 - **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database.
-- **Dynamic Property Management**: Full CRUD capabilities in the admin panel.
+- **Dynamic Property Management**: Adding properties and editing their title and price in the admin panel, behind a login.
 - **Server-Side Revalidation**: The admin panel triggers Next.js On-Demand Revalidation to keep the client portal up-to-date.
 - **Responsive UI**: Built with Tailwind CSS 4 and Lucide icons.
 - **Data Fetching**: Robust state management with TanStack Query.
