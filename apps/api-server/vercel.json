@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nestjs",
+  "regions": ["fra1"],
+  "installCommand": "cd ../.. && npm ci && npx prisma generate --schema=libs/shared/db/prisma/schema.prisma",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  }
+}

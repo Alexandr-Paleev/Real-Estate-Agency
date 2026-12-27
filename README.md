@@ -88,6 +88,26 @@ npm run dev
 - **Admin Panel**: [http://localhost:4300](http://localhost:4300)
 - **API Server**: [http://localhost:3000](http://localhost:3000)
 
+## ☁️ Deployment
+
+The three applications are three Vercel projects made from this repository. Each has its own `vercel.json`, and only `main` is deployed. The database is any PostgreSQL the API can reach; `vercel.json` puts the functions in Frankfurt (`fra1`), so keep the database near.
+
+| Vercel project | Root Directory       | Environment variables                                                                                         |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| API            | `apps/api-server`    | `DATABASE_URL`, `ADMIN_PASSWORD`, `LOGIN_SECRET`, `REVALIDATE_SECRET`, `CLIENT_PORTAL_URL`, `ADMIN_PANEL_URL` |
+| Client portal  | `apps/client-portal` | `NEXT_PUBLIC_API_URL`, `REVALIDATE_SECRET` (the API's)                                                        |
+| Admin panel    | `apps/admin-panel`   | `VITE_API_URL`                                                                                                |
+
+1. Run step 5 of the installation with the online database's address in `DATABASE_URL`. Do it before anyone opens the site: an empty list stays in the site's cache.
+2. Deploy the API, then the other two with its address.
+3. Give the API the addresses of the other two and deploy it again. Write addresses with `https://` and without a slash at the end.
+
+Vercel does not run migrations. After a change of the schema, before merging it, run this with the online database's address in `DATABASE_URL`:
+
+```bash
+npx prisma migrate deploy --schema=libs/shared/db/prisma/schema.prisma
+```
+
 ## 🗄 Database Schema
 
 The project uses a dedicated `Translation` model to support multiple languages for any entity, currently applied to `Property`.

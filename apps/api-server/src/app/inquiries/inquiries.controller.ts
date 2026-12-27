@@ -15,7 +15,7 @@ import {
   inquirySchema,
   type InquiryFormData,
   type InquiryMark,
-} from '@real-estate-agency/db';
+} from '../../../../../libs/shared/db/src';
 import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrismaService } from '../prisma.service';

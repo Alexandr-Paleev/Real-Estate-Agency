@@ -1,8 +1,3 @@
-/**
- * This is not a production server yet!
- * This is only a minimal backend to get started.
- */
-
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -15,6 +10,9 @@ const MINUTE = 60 * 1000;
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.disable('x-powered-by');
+  // Vercel's proxy writes the visitor's address into X-Forwarded-For itself.
+  // Elsewhere the header may be the visitor's own invention.
+  if (process.env.VERCEL) app.set('trust proxy', 1);
   app.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     next();
@@ -31,8 +29,8 @@ async function bootstrap() {
   });
 
   // After enableCors: without its headers a browser cannot read the refusal.
-  // Behind a proxy set Express's "trust proxy" too, or all visitors count as
-  // one address.
+  // Behind another proxy than Vercel's set "trust proxy" above too, or all
+  // visitors count as one address.
   app.use(`/${globalPrefix}/login`, limitPosts(10, 15 * MINUTE));
   app.use(`/${globalPrefix}/inquiries`, limitPosts(10, 60 * MINUTE));
 

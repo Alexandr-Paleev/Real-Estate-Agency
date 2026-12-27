@@ -12,11 +12,15 @@ import {
 const MIN_PASSWORD_LENGTH = 12;
 const TOKEN_LIFETIME_MS = 8 * 60 * 60 * 1000;
 
-// Made anew at every start: a restart of the API ends all logins.
-const signingKey = randomBytes(32);
+// Without LOGIN_SECRET the key is new at every start: a restart of the API
+// ends all logins.
+const ownKey = randomBytes(32);
 
+// Read at each use: Prisma loads .env after this module.
 const sign = (end: string) =>
-  createHmac('sha256', signingKey).update(end).digest('hex');
+  createHmac('sha256', process.env.LOGIN_SECRET || ownKey)
+    .update(end)
+    .digest('hex');
 
 // Hashed first: timingSafeEqual needs both sides to be of one length.
 const same = (a: string, b: string) =>

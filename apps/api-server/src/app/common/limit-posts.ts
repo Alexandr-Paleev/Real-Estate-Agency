@@ -2,7 +2,8 @@ import type { NextFunction, Request, Response } from 'express';
 
 /**
  * Lets one address send at most `max` POST requests in any `windowMs`.
- * The times are in this process's memory: a restart forgets them.
+ * The times are in this process's memory: a restart forgets them, and each
+ * instance of a Vercel function counts on its own.
  */
 export function limitPosts(max: number, windowMs: number) {
   const passed = new Map<string, number[]>();

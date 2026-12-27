@@ -6,7 +6,7 @@ import type {
   EditPropertyFormData,
   NewPropertyFormData,
   PropertyFields,
-} from '@real-estate-agency/db';
+} from '../../../../../libs/shared/db/src';
 
 // The first photo is the main one on the site.
 const PHOTOS = { orderBy: { position: 'asc' } } as const;
