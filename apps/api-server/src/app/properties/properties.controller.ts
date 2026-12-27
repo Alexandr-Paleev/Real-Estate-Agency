@@ -4,6 +4,7 @@ import {
   Body,
   Patch,
   Post,
+  Put,
   Param,
   Query,
   UseGuards,
@@ -14,8 +15,10 @@ import { PropertiesService } from './properties.service';
 import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import {
+  editPropertySchema,
   newPropertySchema,
   propertySchema,
+  type EditPropertyFormData,
   type NewPropertyFormData,
 } from '@real-estate-agency/db';
 
@@ -40,6 +43,25 @@ export class PropertiesController {
   @UsePipes(new ZodValidationPipe(newPropertySchema))
   create(@Body() body: NewPropertyFormData) {
     return this.propertiesService.create(body);
+  }
+
+  @Get(':id/edit')
+  @UseGuards(AdminGuard)
+  async findForEdit(@Param('id') id: string) {
+    const property = await this.propertiesService.findForEdit(id);
+    if (!property) throw new NotFoundException('Property not found');
+    return property;
+  }
+
+  @Put(':id')
+  @UseGuards(AdminGuard)
+  @UsePipes(new ZodValidationPipe(editPropertySchema))
+  async replace(@Param('id') id: string, @Body() body: EditPropertyFormData) {
+    if (!(await this.propertiesService.exists(id))) {
+      throw new NotFoundException('Property not found');
+    }
+    await this.propertiesService.replace(id, body);
+    return { ok: true };
   }
 
   @Patch(':id')

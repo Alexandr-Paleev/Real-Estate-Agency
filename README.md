@@ -14,14 +14,14 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 ## ✨ Features
 
 - **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database.
-- **Dynamic Property Management**: Adding properties and editing their title and price in the admin panel, behind a login.
+- **Dynamic Property Management**: Adding and editing properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates and photo addresses.
 - **Server-Side Revalidation**: The admin panel triggers Next.js On-Demand Revalidation to keep the client portal up-to-date.
 - **Responsive UI**: Built with Tailwind CSS 4 and Lucide icons.
 - **Data Fetching**: Robust state management with TanStack Query.
 
 ## 🛠 Tech Stack
 
-- **Frontend**: Next.js 14, Vite, React 18, Tailwind CSS 4, Radix UI.
+- **Frontend**: Next.js 15, Vite, React 19, Tailwind CSS 4, Radix UI.
 - **Backend**: NestJS, Prisma ORM, SQLite.
 - **Tooling**: TypeScript, ESLint, Prettier.
 

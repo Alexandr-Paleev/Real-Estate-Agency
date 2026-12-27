@@ -2,7 +2,30 @@ import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { Property, Translation } from '@prisma/client';
-import type { NewPropertyFormData } from '@real-estate-agency/db';
+import type {
+  EditPropertyFormData,
+  NewPropertyFormData,
+  PropertyFields,
+} from '@real-estate-agency/db';
+
+// The first photo is the main one on the site.
+const PHOTOS = { orderBy: { position: 'asc' } } as const;
+
+/** The rows to store. An empty text gets none: the site falls back to EN. */
+const translationRows = ({
+  title,
+  description,
+}: Pick<PropertyFields, 'title' | 'description'>) =>
+  Object.entries({ title, description }).flatMap(([field, texts]) =>
+    Object.entries(texts)
+      .filter(([, content]) => content)
+      .map(([lang, content]) => ({
+        entityType: 'Property',
+        lang,
+        field,
+        content,
+      })),
+  );
 
 @Injectable()
 export class PropertiesService {
@@ -12,7 +35,7 @@ export class PropertiesService {
     const properties = await this.prisma.property.findMany({
       include: {
         translations: true,
-        images: true,
+        images: PHOTOS,
       },
     });
 
@@ -48,7 +71,7 @@ export class PropertiesService {
       where: { slug },
       include: {
         translations: true,
-        images: true,
+        images: PHOTOS,
       },
     });
 
@@ -59,27 +82,16 @@ export class PropertiesService {
 
   async create(input: NewPropertyFormData) {
     const { title, description, imageUrl, ...rest } = input;
-    const translations = Object.entries({ title, description }).flatMap(
-      ([field, texts]) =>
-        Object.entries(texts)
-          .filter(([, content]) => content)
-          .map(([lang, content]) => ({
-            entityType: 'Property',
-            lang,
-            field,
-            content,
-          })),
-    );
 
     const property = await this.prisma.property.create({
       data: {
         ...rest,
         slug: await this.freeSlug(title.EN),
         status: 'AVAILABLE',
-        translations: { create: translations },
+        translations: { create: translationRows({ title, description }) },
         images: { create: { url: imageUrl } },
       },
-      include: { translations: true, images: true },
+      include: { translations: true, images: PHOTOS },
     });
 
     await this.revalidate(['properties', `property-${property.slug}`]);
@@ -95,6 +107,52 @@ export class PropertiesService {
         .replace(/^-|-$/g, '') || 'property';
     const taken = await this.prisma.property.findUnique({ where: { slug } });
     return taken ? `${slug}-${randomBytes(3).toString('hex')}` : slug;
+  }
+
+  /** Everything the edit form shows, with an empty text where none is stored. */
+  async findForEdit(id: string) {
+    const property = await this.prisma.property.findUnique({
+      where: { id },
+      include: { translations: true, images: PHOTOS },
+    });
+    if (!property) return null;
+
+    const texts = (field: string) => {
+      const text = (lang: string) =>
+        property.translations.find((t) => t.lang === lang && t.field === field)
+          ?.content ?? '';
+      return { EN: text('EN'), RU: text('RU'), TH: text('TH') };
+    };
+    return {
+      title: texts('title'),
+      description: texts('description'),
+      type: property.type,
+      status: property.status,
+      price: Number(property.price),
+      lat: property.lat,
+      lng: property.lng,
+      images: property.images.map((image) => image.url),
+    };
+  }
+
+  /** The slug stays: links to the page keep working. */
+  async replace(id: string, input: EditPropertyFormData) {
+    const { title, description, images, ...rest } = input;
+    const { slug } = await this.prisma.property.update({
+      where: { id },
+      data: {
+        ...rest,
+        translations: {
+          deleteMany: { field: { in: ['title', 'description'] } },
+          create: translationRows({ title, description }),
+        },
+        images: {
+          deleteMany: {},
+          create: images.map((url, position) => ({ url, position })),
+        },
+      },
+    });
+    await this.revalidate(['properties', `property-${slug}`]);
   }
 
   async exists(id: string) {

@@ -15,17 +15,40 @@ const translated = (min: number, max: number) =>
     TH: z.string().trim().max(max, 'Too long').optional(),
   });
 
-export const newPropertySchema = z.object({
+const propertyFields = z.object({
   title: translated(3, 200),
   description: translated(1, 5000),
   type: z.enum(['VILLA', 'CONDO']),
   price: z.number().positive(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  imageUrl: z.url({ protocol: /^https$/, error: 'An https:// address' }),
 });
 
+export type PropertyFields = z.infer<typeof propertyFields>;
+
+const httpsUrl = z.url({ protocol: /^https$/, error: 'An https:// address' });
+
+export const newPropertySchema = propertyFields.extend({ imageUrl: httpsUrl });
+
 export type NewPropertyFormData = z.infer<typeof newPropertySchema>;
+
+// The sample properties use files of the site itself: /images/name.png
+const isPhoto = (address: string) =>
+  /^\/images\/[\w-]+\.\w+$/.test(address) ||
+  httpsUrl.safeParse(address).success;
+
+export const editPropertySchema = propertyFields.extend({
+  status: z.enum(['AVAILABLE', 'SOLD']),
+  images: z
+    .array(z.string())
+    .min(1, 'At least one photo')
+    .max(20, 'At most 20 photos')
+    .refine((all) => all.every(isPhoto), {
+      error: 'Each line is an https:// address or /images/name.png',
+    }),
+});
+
+export type EditPropertyFormData = z.infer<typeof editPropertySchema>;
 
 export const inquirySchema = z.object({
   propertyId: z.string().min(1),
