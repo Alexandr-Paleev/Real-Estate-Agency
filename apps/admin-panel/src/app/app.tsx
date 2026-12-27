@@ -1,10 +1,8 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Edit, LogOut, Plus, X, Save } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Edit, LogOut, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { propertySchema, type PropertyFormData } from '@real-estate-agency/db';
 import { AddProperty } from './add-property';
+import { EditProperty } from './edit-property';
 import { Login } from './login';
 import { forgetToken, getToken } from './session';
 import { Inquiries } from './inquiries';
@@ -23,28 +21,6 @@ const fetchProperties = async (): Promise<Property[]> => {
   const res = await fetch(`${API_URL}/api/properties?lang=EN`);
   if (!res.ok) {
     throw new Error('Network response was not ok');
-  }
-  return res.json();
-};
-
-class LoginEndedError extends Error {}
-
-const updateProperty = async (data: {
-  id: string;
-  title: string;
-  price: number;
-}) => {
-  const res = await fetch(`${API_URL}/api/properties/${data.id}?lang=EN`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    },
-    body: JSON.stringify({ title: data.title, price: data.price }),
-  });
-  if (res.status === 401) throw new LoginEndedError();
-  if (!res.ok) {
-    throw new Error('Failed to update property');
   }
   return res.json();
 };
@@ -100,21 +76,8 @@ export function App() {
 }
 
 function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
-  const queryClient = useQueryClient();
-  const [selectedProperty, setSelectedProperty] = useState<Property | null>(
-    null,
-  );
-  const [isEditing, setIsEditing] = useState(false);
+  const [editedId, setEditedId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<PropertyFormData>({
-    resolver: zodResolver(propertySchema),
-  });
 
   const {
     data: properties,
@@ -124,41 +87,6 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
     queryKey: ['properties'],
     queryFn: fetchProperties,
   });
-
-  const mutation = useMutation({
-    mutationFn: updateProperty,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['properties'] });
-      setIsEditing(false);
-      setSelectedProperty(null);
-      reset();
-    },
-    onError: (error) => {
-      if (error instanceof LoginEndedError) {
-        onLogOut('Your login has ended. Log in again: the edit was not saved.');
-      }
-    },
-  });
-
-  const handleEditClick = (property: Property) => {
-    mutation.reset();
-    setSelectedProperty(property);
-    reset({
-      title: property.title,
-      price: property.price,
-    });
-    setIsEditing(true);
-  };
-
-  const onSubmit = (data: PropertyFormData) => {
-    if (selectedProperty) {
-      mutation.mutate({
-        id: selectedProperty.id,
-        title: data.title,
-        price: data.price,
-      });
-    }
-  };
 
   if (isLoading) {
     return (
@@ -245,7 +173,7 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
-                        onClick={() => handleEditClick(property)}
+                        onClick={() => setEditedId(property.id)}
                         className="text-indigo-600 hover:text-indigo-900 flex items-center justify-end gap-1 ml-auto"
                       >
                         <Edit size={16} />
@@ -264,86 +192,12 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
         <AddProperty onClose={() => setIsAdding(false)} onLogOut={onLogOut} />
       )}
 
-      {isEditing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 m-4">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-gray-900">
-                Edit Property #{selectedProperty?.id}
-              </h3>
-              <button
-                onClick={() => setIsEditing(false)}
-                className="text-gray-400 hover:text-gray-500"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Title (EN)
-                </label>
-                <input
-                  type="text"
-                  {...register('title')}
-                  className={`w-full rounded-md border ${errors.title ? 'border-red-500' : 'border-gray-300'} px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                />
-                {errors.title && (
-                  <span className="text-red-500 text-xs mt-1">
-                    {errors.title.message}
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Price (THB)
-                </label>
-                <input
-                  type="number"
-                  {...register('price', { valueAsNumber: true })}
-                  className={`w-full rounded-md border ${errors.price ? 'border-red-500' : 'border-gray-300'} px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                />
-                {errors.price && (
-                  <span className="text-red-500 text-xs mt-1">
-                    {errors.price.message}
-                  </span>
-                )}
-              </div>
-
-              {mutation.error && (
-                <p role="alert" className="text-red-600 text-sm">
-                  {mutation.error.message}
-                </p>
-              )}
-
-              <div className="mt-8 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={mutation.isPending}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
-                >
-                  {mutation.isPending ? (
-                    'Saving...'
-                  ) : (
-                    <>
-                      <Save size={16} />
-                      Save Changes
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {editedId && (
+        <EditProperty
+          id={editedId}
+          onClose={() => setEditedId(null)}
+          onLogOut={onLogOut}
+        />
       )}
     </div>
   );
