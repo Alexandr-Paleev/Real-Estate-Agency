@@ -24,6 +24,7 @@ async function getProperty(
   lang: string,
 ): Promise<Property | null> {
   const res = await fetch(`${API_URL}/api/properties/${slug}?lang=${lang}`, {
+    cache: 'force-cache',
     next: { tags: [`property-${slug}`] },
   });
 
@@ -40,11 +41,11 @@ export default async function PropertyPage({
   params,
   searchParams,
 }: {
-  params: { slug: string };
-  searchParams: { lang?: string };
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string }>;
 }) {
-  const { slug } = params;
-  const { lang = 'EN' } = searchParams;
+  const { slug } = await params;
+  const { lang = 'EN' } = await searchParams;
   const property = await getProperty(slug, lang);
 
   if (!property) notFound();

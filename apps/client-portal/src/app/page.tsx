@@ -17,6 +17,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 async function getProperties(lang: string): Promise<Property[]> {
   try {
     const res = await fetch(`${API_URL}/api/properties?lang=${lang}`, {
+      cache: 'force-cache',
       next: { tags: ['properties'] },
     });
 

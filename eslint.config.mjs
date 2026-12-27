@@ -9,6 +9,7 @@ export default [
       '**/dist',
       '**/node_modules',
       '**/.next',
+      '**/next-env.d.ts', // written by Next.js
       '**/out-tsc',
       '**/*.js',
       '**/*.mjs',

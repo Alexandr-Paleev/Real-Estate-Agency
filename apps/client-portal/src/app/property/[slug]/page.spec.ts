@@ -6,7 +6,7 @@ const open = (response: Response) => {
   return PropertyPage({ params: { slug: 'some-villa' }, searchParams: {} });
 };
 // What Next.js's notFound() throws; Next.js turns it into a 404 page.
-const notFoundError = { digest: 'NEXT_NOT_FOUND' };
+const notFoundError = { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' };
 
 describe('PropertyPage', () => {
   afterEach(() => vi.unstubAllGlobals());
