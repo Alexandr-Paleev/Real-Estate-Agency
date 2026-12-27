@@ -20,7 +20,7 @@ import {
   propertySchema,
   type EditPropertyFormData,
   type NewPropertyFormData,
-} from '@real-estate-agency/db';
+} from '../../../../../libs/shared/db/src';
 
 @Controller('properties')
 export class PropertiesController {

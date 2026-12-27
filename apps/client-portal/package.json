@@ -8,5 +8,11 @@
     "start": "next start -p 4200",
     "lint": "next lint",
     "test": "vitest run"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "next": "^15.5.31"
   }
 }
