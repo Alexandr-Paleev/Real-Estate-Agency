@@ -13,7 +13,7 @@ You are working in the "Real-Estate-Agency" monorepo (formerly Phuket_Estate). N
 
 # Tech Stack
 - **Runtime:** Node.js with npm workspaces.
-- **Database/ORM:** SQLite + Prisma ORM (schema located in `libs/shared/db/prisma/schema.prisma`).
+- **Database/ORM:** PostgreSQL + Prisma ORM (schema located in `libs/shared/db/prisma/schema.prisma`).
 - **Validation:** Zod (mandatory for DTOs, form validation, and environment variables).
 - **Language:** TypeScript (Strict mode).
 
@@ -21,7 +21,7 @@ You are working in the "Real-Estate-Agency" monorepo (formerly Phuket_Estate). N
 1. **No Nx Commands:** Never use `nx` commands or tools. Use standard `npm` commands: `npm run <command> -w <package-name>`.
 2. **Project Structure:** Always respect the new directory naming. The root folder is `Real-Estate-Agency`.
 3. **Type Safety:** When creating API endpoints, define a Zod schema in `libs/shared` first, then export/import it into the NestJS controllers and React forms.
-4. **Prisma Workflow:** After any change to the Prisma schema, automatically suggest or run `npx prisma generate` to sync types.
+4. **Prisma Workflow:** After any change to the Prisma schema, automatically suggest or run `npx prisma migrate dev --schema=libs/shared/db/prisma/schema.prisma`: it writes the migration and syncs the types.
 5. **NestJS Patterns:** Follow modular architecture (Modules, Services, Controllers). Use the custom `ZodValidationPipe` for request validation.
 
 # Common Commands

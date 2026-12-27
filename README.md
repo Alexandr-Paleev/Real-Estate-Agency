@@ -9,7 +9,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 - **api-server**: NestJS backend providing a RESTful API with Prisma ORM.
 - **client-portal**: Next.js (App Router) frontend for end-users to browse properties.
 - **admin-panel**: Vite + React dashboard for agents to manage property listings.
-- **shared/db**: Shared Prisma schema and database logic (SQLite).
+- **shared/db**: Shared Prisma schema and database logic (PostgreSQL).
 
 ## ✨ Features
 
@@ -22,7 +22,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 ## 🛠 Tech Stack
 
 - **Frontend**: Next.js 15, Vite, React 19, Tailwind CSS 4, Radix UI.
-- **Backend**: NestJS, Prisma ORM, SQLite.
+- **Backend**: NestJS, Prisma ORM, PostgreSQL.
 - **Tooling**: TypeScript, ESLint, Prettier.
 
 ## 🚀 Getting Started
@@ -31,6 +31,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 
 - Node.js (v20.19+ or v22.12+)
 - npm
+- PostgreSQL, or Docker to run it
 
 ### Installation
 
@@ -50,13 +51,30 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 3. Set up environment variables:
    Create a `.env` file in the root based on `.env.example`. Set `ADMIN_PASSWORD` (at least 12 characters) to log in to the admin panel.
 
-   Do this before the next step: the API finds the file through the Prisma client. If you add `.env` later, run step 4's first command again.
+   Do this before the next step: the API finds the file through the Prisma client. If you add `.env` later, run step 5's first command again.
 
-4. Initialize the database:
+4. Start PostgreSQL. With Docker, at the address from `.env.example`:
+
    ```bash
-   npx prisma db push --schema=libs/shared/db/prisma/schema.prisma
+   docker run -d --name real-estate-db -p 5432:5432 \
+     -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=real_estate postgres:17
+   ```
+
+   With a PostgreSQL of your own, create a database and put its address into `DATABASE_URL`.
+
+5. Create the tables and fill them:
+
+   ```bash
+   npx prisma generate --schema=libs/shared/db/prisma/schema.prisma
+   npx prisma migrate deploy --schema=libs/shared/db/prisma/schema.prisma
    npm run db:seed
    ```
+
+After changing `schema.prisma`, write a migration for it:
+
+```bash
+npx prisma migrate dev --schema=libs/shared/db/prisma/schema.prisma
+```
 
 ### Running Locally
 

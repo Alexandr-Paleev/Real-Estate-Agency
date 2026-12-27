@@ -33,6 +33,8 @@ export class PropertiesService {
 
   async findAll(lang = 'EN') {
     const properties = await this.prisma.property.findMany({
+      // Postgres returns rows in no fixed order: an edit would move one.
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       include: {
         translations: true,
         images: PHOTOS,
