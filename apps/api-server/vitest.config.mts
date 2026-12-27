@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@real-estate-agency/db': resolve(
-        __dirname,
+        import.meta.dirname,
         '../../libs/shared/db/src/index.ts',
       ),
     },
