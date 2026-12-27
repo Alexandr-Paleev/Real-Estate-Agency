@@ -1,7 +1,7 @@
 // libs/shared/db/prisma/schema.prisma
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -16,6 +16,7 @@ model Property {
   lng       Float
   type      String   // could be Enum
   status    String   // could be Enum
+  createdAt DateTime @default(now()) // the order of the list
   
   agentId   String?
   agent     Agent?   @relation(fields: [agentId], references: [id])
