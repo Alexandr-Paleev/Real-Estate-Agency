@@ -4,16 +4,24 @@ import {
   Get,
   Header,
   NotFoundException,
+  Param,
+  Patch,
   Post,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
-import { inquirySchema, type InquiryFormData } from '@real-estate-agency/db';
+import {
+  inquiryMarkSchema,
+  inquirySchema,
+  type InquiryFormData,
+  type InquiryMark,
+} from '@real-estate-agency/db';
 import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrismaService } from '../prisma.service';
 
-// Inquiries hold visitors' contacts: anyone may send one, only the admin reads.
+// Inquiries hold visitors' contacts: anyone may send one, only the admin reads
+// and marks them.
 @Controller('inquiries')
 export class InquiriesController {
   constructor(private readonly prisma: PrismaService) {}
@@ -39,8 +47,22 @@ export class InquiriesController {
       contact: inquiry.contact,
       message: inquiry.message,
       createdAt: inquiry.createdAt,
+      handled: inquiry.handled,
       propertyTitle: inquiry.property.translations[0]?.content ?? '',
     }));
+  }
+
+  @Patch(':id')
+  @UseGuards(AdminGuard)
+  @UsePipes(new ZodValidationPipe(inquiryMarkSchema))
+  async mark(@Param('id') id: string, @Body() { handled }: InquiryMark) {
+    // updateMany: an unknown id is a count of 0, not an exception.
+    const { count } = await this.prisma.inquiry.updateMany({
+      where: { id },
+      data: { handled },
+    });
+    if (!count) throw new NotFoundException('Inquiry not found');
+    return { ok: true };
   }
 
   @Post()

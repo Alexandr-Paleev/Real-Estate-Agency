@@ -33,6 +33,7 @@ model Inquiry {
   contact    String   // free text: a phone, an e-mail or a messenger
   message    String
   createdAt  DateTime @default(now())
+  handled    Boolean  @default(false) // the admin's mark
 }
 
 model PropertyImage {

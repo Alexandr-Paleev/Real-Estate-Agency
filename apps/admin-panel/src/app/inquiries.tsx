@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LogOut } from 'lucide-react';
 import { getToken } from './session';
 
@@ -10,6 +10,7 @@ interface Inquiry {
   contact: string;
   message: string;
   createdAt: string;
+  handled: boolean;
   propertyTitle: string;
 }
 
@@ -62,26 +63,78 @@ export function Inquiries({ onLogOut }: InquiriesProps) {
         )}
         <ul className="space-y-4">
           {inquiries?.map((inquiry) => (
-            <li key={inquiry.id} className="bg-white shadow rounded-lg p-5">
-              <div className="flex flex-wrap justify-between gap-x-4 text-sm text-gray-500">
-                <span>{inquiry.propertyTitle}</span>
-                <time dateTime={inquiry.createdAt}>
-                  {new Date(inquiry.createdAt).toLocaleString()}
-                </time>
-              </div>
-              <p className="mt-2 font-medium text-gray-900 break-words">
-                {inquiry.name}
-              </p>
-              <p className="text-gray-900 break-words">{inquiry.contact}</p>
-              {inquiry.message && (
-                <p className="mt-2 text-gray-600 whitespace-pre-wrap break-words">
-                  {inquiry.message}
-                </p>
-              )}
-            </li>
+            <InquiryCard
+              key={inquiry.id}
+              inquiry={inquiry}
+              onLogOut={onLogOut}
+            />
           ))}
         </ul>
       </main>
     </div>
+  );
+}
+
+function InquiryCard({
+  inquiry,
+  onLogOut,
+}: InquiriesProps & { inquiry: Inquiry }) {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: async (handled: boolean) => {
+      const res = await fetch(`${API_URL}/api/inquiries/${inquiry.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ handled }),
+      });
+      if (res.status === 401) {
+        onLogOut('Your login has ended. Log in again: the mark was not saved.');
+      }
+      if (!res.ok) throw new Error('Failed to save the mark');
+    },
+    // Returned: the mutation is pending until the list is read again.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['inquiries'] }),
+  });
+  const handled = mutation.isPending ? mutation.variables : inquiry.handled;
+
+  return (
+    <li
+      className={`shadow rounded-lg p-5 ${handled ? 'bg-gray-100' : 'bg-white'}`}
+    >
+      <div className={handled ? 'opacity-60' : undefined}>
+        <div className="flex flex-wrap justify-between gap-x-4 text-sm text-gray-500">
+          <span>{inquiry.propertyTitle}</span>
+          <time dateTime={inquiry.createdAt}>
+            {new Date(inquiry.createdAt).toLocaleString()}
+          </time>
+        </div>
+        <p className="mt-2 font-medium text-gray-900 break-words">
+          {inquiry.name}
+        </p>
+        <p className="text-gray-900 break-words">{inquiry.contact}</p>
+        {inquiry.message && (
+          <p className="mt-2 text-gray-600 whitespace-pre-wrap break-words">
+            {inquiry.message}
+          </p>
+        )}
+      </div>
+      <label className="mt-3 inline-flex items-center gap-2 text-sm text-gray-700">
+        <input
+          type="checkbox"
+          checked={handled}
+          disabled={mutation.isPending}
+          onChange={(event) => mutation.mutate(event.target.checked)}
+        />
+        Handled
+      </label>
+      {mutation.error && (
+        <p role="alert" className="text-red-600 text-sm">
+          {mutation.error.message}
+        </p>
+      )}
+    </li>
   );
 }
