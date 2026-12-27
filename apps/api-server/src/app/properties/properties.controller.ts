@@ -3,6 +3,7 @@ import {
   Get,
   Body,
   Patch,
+  Post,
   Param,
   Query,
   UseGuards,
@@ -12,7 +13,11 @@ import {
 import { PropertiesService } from './properties.service';
 import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
-import { propertySchema } from '@real-estate-agency/db';
+import {
+  newPropertySchema,
+  propertySchema,
+  type NewPropertyFormData,
+} from '@real-estate-agency/db';
 
 @Controller('properties')
 export class PropertiesController {
@@ -28,6 +33,13 @@ export class PropertiesController {
     const property = await this.propertiesService.findBySlug(slug, lang);
     if (!property) throw new NotFoundException('Property not found');
     return property;
+  }
+
+  @Post()
+  @UseGuards(AdminGuard)
+  @UsePipes(new ZodValidationPipe(newPropertySchema))
+  create(@Body() body: NewPropertyFormData) {
+    return this.propertiesService.create(body);
   }
 
   @Patch(':id')

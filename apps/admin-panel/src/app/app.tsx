@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { propertySchema, type PropertyFormData } from '@real-estate-agency/db';
+import { AddProperty } from './add-property';
 import { Login } from './login';
 import { forgetToken, getToken } from './session';
 
@@ -69,6 +70,7 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
     null,
   );
   const [isEditing, setIsEditing] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   const {
     register,
@@ -145,7 +147,10 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
         <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
           <h1 className="text-3xl font-bold text-gray-900">Admin Panel</h1>
           <div className="flex items-center gap-3">
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+            <button
+              onClick={() => setIsAdding(true)}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+            >
               <Plus size={20} />
               Add Property
             </button>
@@ -200,7 +205,7 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                        Active
+                        {property.status}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -219,6 +224,10 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
           </div>
         </div>
       </main>
+
+      {isAdding && (
+        <AddProperty onClose={() => setIsAdding(false)} onLogOut={onLogOut} />
+      )}
 
       {isEditing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
