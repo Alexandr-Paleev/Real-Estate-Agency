@@ -19,6 +19,7 @@ const TEXTS = {
     cancel: 'Cancel',
     sent: 'Thank you! Your inquiry has been sent.',
     failed: 'Could not send the inquiry. Please try again.',
+    tooMany: 'Too many inquiries from your network. Please try again later.',
   },
   RU: {
     question: 'Заинтересовал объект?',
@@ -32,6 +33,7 @@ const TEXTS = {
     cancel: 'Отмена',
     sent: 'Спасибо! Заявка отправлена.',
     failed: 'Не удалось отправить заявку. Попробуйте ещё раз.',
+    tooMany: 'Слишком много заявок из вашей сети. Попробуйте позже.',
   },
   TH: {
     question: 'สนใจอสังหาริมทรัพย์นี้ไหม',
@@ -45,8 +47,11 @@ const TEXTS = {
     cancel: 'ยกเลิก',
     sent: 'ขอบคุณ เราได้รับข้อความของคุณแล้ว',
     failed: 'ส่งไม่สำเร็จ กรุณาลองอีกครั้ง',
+    tooMany: 'มีการส่งข้อความจากเครือข่ายของคุณมากเกินไป กรุณาลองใหม่ภายหลัง',
   },
 };
+
+class TooManyError extends Error {}
 
 async function sendInquiry(inquiry: Record<string, FormDataEntryValue>) {
   const res = await fetch(`${API_URL}/api/inquiries`, {
@@ -54,6 +59,7 @@ async function sendInquiry(inquiry: Record<string, FormDataEntryValue>) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(inquiry),
   });
+  if (res.status === 429) throw new TooManyError();
   if (!res.ok) throw new Error(`Failed to send the inquiry: ${res.status}`);
 }
 
@@ -132,7 +138,9 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
               </label>
               {mutation.isError && (
                 <p role="alert" className="text-sm text-red-700">
-                  {t.failed}
+                  {mutation.error instanceof TooManyError
+                    ? t.tooMany
+                    : t.failed}
                 </p>
               )}
               <div className="flex gap-3">
