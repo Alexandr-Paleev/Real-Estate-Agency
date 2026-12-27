@@ -1,13 +1,19 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 
-const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET;
+// Hashed first: timingSafeEqual needs both sides to be of one length.
+const same = (a: string, b: string) =>
+  timingSafeEqual(
+    createHash('sha256').update(a).digest(),
+    createHash('sha256').update(b).digest(),
+  );
 
-export async function GET(request: NextRequest) {
-  const secret = request.nextUrl.searchParams.get('secret');
+export async function POST(request: NextRequest) {
+  const secret = process.env.REVALIDATE_SECRET;
   const tag = request.nextUrl.searchParams.get('tag');
 
-  if (!REVALIDATE_SECRET) {
+  if (!secret) {
     console.error('REVALIDATE_SECRET is not configured');
     return NextResponse.json(
       { message: 'Server configuration error' },
@@ -15,7 +21,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (secret !== REVALIDATE_SECRET) {
+  const authorization = request.headers.get('authorization') ?? '';
+  if (!same(authorization, `Bearer ${secret}`)) {
     return NextResponse.json({ message: 'Invalid secret' }, { status: 401 });
   }
 
