@@ -106,6 +106,16 @@ npm test --workspaces --if-present
 npm run build
 ```
 
+Then it runs the browser tests: the map in three languages, an inquiry, an edit that shows on the site. They need Google Chrome, the build above, free ports 3000, 4200 and 4300, and a database of their own, because they write into it:
+
+```bash
+docker exec real-estate-db createdb -U postgres e2e
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/e2e
+npx prisma migrate deploy --schema=libs/shared/db/prisma/schema.prisma
+npm run db:seed
+npm run e2e
+```
+
 ## ☁️ Deployment
 
 The three applications are three Vercel projects made from this repository. Each has its own `vercel.json`, and only `main` is deployed. The database is any PostgreSQL the API can reach; `vercel.json` puts the functions in Frankfurt (`fra1`), so keep the database near.

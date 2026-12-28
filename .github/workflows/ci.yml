@@ -18,6 +18,15 @@ jobs:
     name: Lint, types, tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,3 +42,12 @@ jobs:
       - run: npm test --workspaces --if-present
       # The client portal's types are checked by next build.
       - run: npm run build
+      # In this job, not in one of its own: the merge waits for this check.
+      - name: Browser tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/e2e
+        run: |
+          npx tsc -p e2e
+          npx prisma migrate deploy --schema=libs/shared/db/prisma/schema.prisma
+          npm run db:seed
+          npm run e2e

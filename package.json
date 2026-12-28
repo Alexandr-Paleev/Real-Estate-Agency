@@ -15,6 +15,7 @@
     "start:api": "npm run start -w @real-estate-agency/api-server",
     "db:seed": "ts-node libs/shared/db/prisma/seed.ts",
     "db:studio": "npm run studio -w @real-estate-agency/db",
+    "e2e": "playwright test -c e2e",
     "lint": "eslint .",
     "format": "prettier --write \"apps/**/src/**/*.{ts,tsx}\" \"libs/**/src/**/*.{ts,tsx}\""
   },
