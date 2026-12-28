@@ -29,8 +29,7 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit -p apps/api-server/tsconfig.app.json
       - run: npx tsc --noEmit -p apps/admin-panel/tsconfig.app.json
-      # Workspaces with a "test" script. The specs in apps/*-e2e and
-      # libs/shared/db have none: they were written for Nx, which is gone.
+      # Workspaces with a "test" script.
       - run: npm test --workspaces --if-present
       # The client portal's types are checked by next build.
       - run: npm run build
