@@ -10,10 +10,14 @@ test('a property has an address and a preview in each language', async ({
   await expect(page).toHaveURL(`${SITE}/ru/property/condo-patong`);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page).toHaveTitle(/Современное кондо в Патонге.*8,000,000/);
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-    'content',
-    `${SITE}/images/condo_patong.png`,
-  );
+  const preview = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute('content');
+  expect(preview).toContain(`${SITE}/_next/image?url=%2Fimages%2Fcondo_patong`);
+  // A messenger skips a heavy one: the file itself has 700 kB.
+  const photo = await page.request.get(preview ?? '');
+  expect(photo.headers()['content-type']).toMatch(/^image\//);
+  expect((await photo.body()).length).toBeLessThan(300_000);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     `${SITE}/ru/property/condo-patong`,

@@ -56,11 +56,19 @@ export async function generateMetadata({
 
   const title = `${property.title}, ${formatPrice(property.price, lang)}`;
   const { description, images } = property;
+  // Messengers skip a heavy picture: of the site's own a small copy is given.
+  const preview = images
+    ?.slice(0, 1)
+    .map((photo) =>
+      photo.startsWith('/')
+        ? `/_next/image?url=${encodeURIComponent(photo)}&w=1080&q=75`
+        : photo,
+    );
   return {
     title,
     description,
     alternates: alternates(lang, `/property/${slug}`),
-    openGraph: { title, description, images: images?.slice(0, 1) },
+    openGraph: { title, description, images: preview },
   };
 }
 

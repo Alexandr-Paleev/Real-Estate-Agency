@@ -20,7 +20,11 @@ test('the photos of the first page are light', async ({ page, request }) => {
   expect(all.reduce((sum, size) => sum + size, 0)).toBeLessThan(1_000_000);
 
   // The server makes smaller only the site's own photos.
-  for (const url of ['https://example.com/a.png', '/api/hello']) {
+  for (const url of [
+    'https://example.com/a.png',
+    '/api/hello',
+    '/images/villa_rawai.png?1',
+  ]) {
     const response = await request.get('/_next/image', {
       params: { url, w: 640, q: 75 },
     });
