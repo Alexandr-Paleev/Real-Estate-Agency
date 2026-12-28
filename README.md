@@ -2,6 +2,8 @@
 
 A full-stack monorepo for a luxury real estate agency, featuring a multilingual property catalog and an administrative dashboard.
 
+**Live site: [rea-site-tau.vercel.app](https://rea-site-tau.vercel.app)**. The first page can take a few seconds: the free database sleeps when nobody visits.
+
 ## 🏗 Architecture
 
 The project is built as a **Modern Monorepo**, ensuring code sharing and managed dependencies across the stack:
@@ -13,23 +15,27 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 
 ## ✨ Features
 
+- **Property Catalog on a Map**: All properties on a map of Phuket (Leaflet, OpenStreetMap) and in a list with a filter by type.
+- **Inquiries**: A visitor leaves an inquiry on the property's page; the admin reads it in the admin panel and marks it as handled.
 - **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database.
 - **Dynamic Property Management**: Adding and editing properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates and photo addresses.
-- **Server-Side Revalidation**: The admin panel triggers Next.js On-Demand Revalidation to keep the client portal up-to-date.
+- **Server-Side Revalidation**: When a property is added or edited, the API triggers Next.js On-Demand Revalidation, so the client portal shows the new data at once.
+- **Rate Limits**: Logins and inquiries are limited by the visitor's address.
 - **Responsive UI**: Built with Tailwind CSS 4 and Lucide icons.
 - **Data Fetching**: Robust state management with TanStack Query.
 
 ## 🛠 Tech Stack
 
-- **Frontend**: Next.js 15, Vite, React 19, Tailwind CSS 4, Radix UI.
-- **Backend**: NestJS, Prisma ORM, PostgreSQL.
-- **Tooling**: TypeScript, ESLint, Prettier.
+- **Frontend**: Next.js 15, Vite, React 19, Tailwind CSS 4, TanStack Query, Leaflet.
+- **Backend**: NestJS, Prisma ORM, PostgreSQL, Zod.
+- **Tooling**: TypeScript, Vitest, ESLint, Prettier, GitHub Actions, CodeQL.
+- **Hosting**: Vercel, Neon.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js (v20.19+ or v22.12+)
+- Node.js 22 (v22.12+)
 - npm
 - PostgreSQL, or Docker to run it
 
@@ -38,14 +44,14 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/yourusername/Real-Estate-Agency.git
+   git clone https://github.com/Alexandr-Paleev/Real-Estate-Agency.git
    cd Real-Estate-Agency
    ```
 
 2. Install dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
 3. Set up environment variables:
@@ -86,7 +92,19 @@ npm run dev
 
 - **Client Portal**: [http://localhost:4200](http://localhost:4200)
 - **Admin Panel**: [http://localhost:4300](http://localhost:4300)
-- **API Server**: [http://localhost:3000](http://localhost:3000)
+- **API Server**: [http://localhost:3000/api/properties](http://localhost:3000/api/properties)
+
+### Checks
+
+CI runs these on every pull request:
+
+```bash
+npm run lint
+npx tsc --noEmit -p apps/api-server/tsconfig.app.json
+npx tsc --noEmit -p apps/admin-panel/tsconfig.app.json
+npm test --workspaces --if-present
+npm run build
+```
 
 ## ☁️ Deployment
 
@@ -115,6 +133,8 @@ The project uses a dedicated `Translation` model to support multiple languages f
 ```mermaid
 erDiagram
     Property ||--o{ Translation : has
+    Property ||--o{ PropertyImage : has
+    Property ||--o{ Inquiry : receives
     Agent ||--o{ Property : manages
     Property {
         string id
@@ -124,6 +144,23 @@ erDiagram
         float lng
         string type
         string status
+        datetime createdAt
+        string agentId
+    }
+    PropertyImage {
+        string id
+        string url
+        int position
+        string propertyId
+    }
+    Inquiry {
+        string id
+        string propertyId
+        string name
+        string contact
+        string message
+        datetime createdAt
+        boolean handled
     }
     Agent {
         string id
@@ -132,6 +169,8 @@ erDiagram
     }
     Translation {
         string id
+        string entityId
+        string entityType
         string lang
         string field
         string content
