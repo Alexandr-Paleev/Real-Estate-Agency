@@ -1,4 +1,4 @@
-type Texts = Record<'EN' | 'RU' | 'TH', string>;
+export type Texts = Record<'EN' | 'RU' | 'TH', string>;
 
 const TYPES: Record<string, Texts> = {
   VILLA: { EN: 'Villa', RU: 'Вилла', TH: 'วิลล่า' },
@@ -10,8 +10,14 @@ const STATUSES: Record<string, Texts> = {
   SOLD: { EN: 'Sold', RU: 'Продано', TH: 'ขายแล้ว' },
 };
 
-const inLang = (texts: Texts | undefined, lang: string) =>
-  texts?.[lang === 'RU' || lang === 'TH' ? lang : 'EN'];
+export function inLang(texts: Texts, lang: string): string;
+export function inLang(
+  texts: Texts | undefined,
+  lang: string,
+): string | undefined;
+export function inLang(texts: Texts | undefined, lang: string) {
+  return texts?.[lang === 'RU' || lang === 'TH' ? lang : 'EN'];
+}
 
 // A value without a text here is shown as it is stored.
 export const typeLabel = (type: string, lang: string) =>

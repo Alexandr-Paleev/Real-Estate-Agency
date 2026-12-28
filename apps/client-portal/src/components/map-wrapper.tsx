@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import type { Property } from '@/lib/property';
 
 const MapComponent = dynamic(() => import('./map-component'), {
   ssr: false,
@@ -10,16 +11,6 @@ const MapComponent = dynamic(() => import('./map-component'), {
     </div>
   ),
 });
-
-interface Property {
-  id: string;
-  title: string;
-  price: number;
-  lat: number;
-  lng: number;
-  status: string;
-  slug: string;
-}
 
 interface MapWrapperProps {
   properties: Property[];

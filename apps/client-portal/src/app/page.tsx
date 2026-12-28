@@ -1,17 +1,6 @@
 import { Header } from '@/components/header';
 import { PropertiesView } from '@/components/properties-view';
-
-interface Property {
-  id: string;
-  title: string;
-  description: string;
-  price: number;
-  lat: number;
-  lng: number;
-  type: string;
-  status: string;
-  slug: string;
-}
+import type { Property } from '@/lib/property';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 

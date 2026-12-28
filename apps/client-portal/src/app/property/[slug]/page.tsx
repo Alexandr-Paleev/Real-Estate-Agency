@@ -4,19 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { statusLabel, typeLabel } from '@/lib/labels';
-
-interface Property {
-  id: string;
-  title: string;
-  description: string;
-  price: number;
-  lat?: number;
-  lng?: number;
-  images?: string[];
-  type: string;
-  status: string;
-  slug: string;
-}
+import { facts, type Property } from '@/lib/property';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -127,6 +115,15 @@ export default async function PropertyPage({
                 {formatPrice(property.price)}
               </p>
             </div>
+
+            <dl className="mb-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {facts(property, lang).map(({ name, value }) => (
+                <div key={name}>
+                  <dt className="text-sm text-muted-foreground">{name}</dt>
+                  <dd className="font-bold">{value}</dd>
+                </div>
+              ))}
+            </dl>
 
             <div className="prose prose-lg max-w-none text-muted-foreground mb-12">
               <h3 className="text-foreground font-bold mb-4">

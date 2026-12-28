@@ -45,6 +45,23 @@ export function PropertyDialog(props: PropertyDialogProps) {
     </label>
   );
 
+  const fact = (
+    label: string,
+    name: 'bedrooms' | 'bathrooms' | 'area' | 'landArea',
+  ) => (
+    <label className={LABEL}>
+      {label}
+      <input
+        type="number"
+        {...register(name, {
+          setValueAs: (v) => (v === '' || v == null ? null : Number(v)),
+        })}
+        className={INPUT}
+      />
+      <FieldError message={errors[name] && 'Enter a whole number'} />
+    </label>
+  );
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm">
       <div
@@ -105,6 +122,21 @@ export function PropertyDialog(props: PropertyDialogProps) {
             {number('Price (THB)', 'price')}
             {number('Latitude, about 7.9 in Phuket', 'lat')}
             {number('Longitude, about 98.3 in Phuket', 'lng')}
+            {fact('Bedrooms, optional', 'bedrooms')}
+            {fact('Bathrooms, optional', 'bathrooms')}
+            {fact('Living area in m², optional', 'area')}
+            {fact('Land in m², optional', 'landArea')}
+            <label className={LABEL}>
+              Ownership
+              <select
+                {...register('tenure', { setValueAs: (v) => v || null })}
+                className={INPUT}
+              >
+                <option value="">Not said</option>
+                <option value="FREEHOLD">Freehold</option>
+                <option value="LEASEHOLD">Leasehold</option>
+              </select>
+            </label>
           </div>
 
           {props.children}

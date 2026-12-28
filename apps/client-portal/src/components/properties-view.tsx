@@ -14,19 +14,7 @@ import {
 } from '@/components/ui/card';
 import MapWrapper from '@/components/map-wrapper';
 import { isSold, statusLabel, typeLabel } from '@/lib/labels';
-
-interface Property {
-  id: string;
-  title: string;
-  description: string;
-  price: number;
-  lat: number;
-  lng: number;
-  images?: string[];
-  type: string;
-  status: string;
-  slug: string;
-}
+import { facts, type Property } from '@/lib/property';
 
 interface PropertiesViewProps {
   initialData: Property[];
@@ -170,6 +158,12 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
                   <CardDescription className="line-clamp-3">
                     {property.description}
                   </CardDescription>
+                  <p className="mt-3 text-sm">
+                    {facts(property, lang)
+                      .slice(0, 3)
+                      .map(({ name, value }) => `${name} ${value}`)
+                      .join(' · ')}
+                  </p>
                 </CardContent>
                 <CardFooter className="border-t pt-4 flex justify-between items-center bg-muted/30">
                   <p className="font-bold text-xl text-primary">
