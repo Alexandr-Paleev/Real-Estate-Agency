@@ -20,6 +20,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 - **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database. Each language has its own addresses (`/en`, `/ru`, `/th`), page titles, previews of shared links and a place in `sitemap.xml`.
 - **Dynamic Property Management**: Adding, editing and deleting properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates, photos, a floor plan and facts (bedrooms, bathrooms, areas, ownership). Photos are uploaded from the computer to Vercel Blob, made small in the browser, or given as addresses.
 - **Server-Side Revalidation**: When a property is added, edited or deleted, the API triggers Next.js On-Demand Revalidation, so the client portal shows the new data at once.
+- **Favourites**: Saved properties stay in the visitor's browser; a property's page has a share button and similar properties.
 - **Photos**: A gallery in full size; the site's own photos are sent in the size of the screen.
 - **Rate Limits**: Logins and inquiries are limited by the visitor's address.
 - **Responsive UI**: Built with Tailwind CSS 4 and Lucide icons.

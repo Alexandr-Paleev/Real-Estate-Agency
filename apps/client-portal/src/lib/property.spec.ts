@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { facts, type Property } from './property';
+import { facts, similar, type Property } from './property';
 
 const property: Property = {
   id: '1',
@@ -41,5 +41,32 @@ describe('facts', () => {
     expect(text({ ...property, bedrooms: 0, area: null }, 'EN')).toEqual([
       'Bedrooms 0',
     ]);
+  });
+});
+
+describe('similar', () => {
+  it('offers others for sale of the same type, the nearest in price first', () => {
+    const at = (id: string, price: number, change?: Partial<Property>) => ({
+      ...property,
+      id,
+      price,
+      ...change,
+    });
+    const shown = at('shown', 50);
+    const all = [
+      at('far', 500),
+      shown,
+      at('cheaper', 40),
+      at('sold', 50, { status: 'SOLD' }),
+      at('condo', 50, { type: 'CONDO' }),
+      at('dearer', 55),
+      at('near', 49),
+    ];
+    expect(similar(shown, all).map(({ id }) => id)).toEqual([
+      'near',
+      'dearer',
+      'cheaper',
+    ]);
+    expect(similar(shown, [shown])).toEqual([]);
   });
 });

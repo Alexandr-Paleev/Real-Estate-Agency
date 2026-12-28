@@ -3,13 +3,22 @@ import { Header } from '@/components/header';
 import { Gallery } from '@/components/gallery';
 import { Photo } from '@/components/photo';
 import { InquiryForm } from '@/components/inquiry-form';
+import { PropertyCard } from '@/components/property-card';
+import { SaveButton } from '@/components/save-button';
+import { ShareButton } from '@/components/share-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { inLang, statusLabel, typeLabel } from '@/lib/labels';
 import { chats } from '@/lib/contacts';
 import { alternates, pagePath, SITE_URL } from '@/lib/addresses';
-import { facts, formatPrice, type Property } from '@/lib/property';
+import {
+  facts,
+  formatPrice,
+  getProperties,
+  similar,
+  type Property,
+} from '@/lib/property';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -65,6 +74,7 @@ export default async function PropertyPage({
 
   if (!property) notFound();
 
+  const others = similar(property, await getProperties(lang));
   const planTitle = inLang(
     { EN: 'Floor plan', RU: 'Планировка', TH: 'แปลนบ้าน' },
     lang,
@@ -113,10 +123,12 @@ export default async function PropertyPage({
               {property.title}
             </h1>
 
-            <div className="mb-8">
-              <p className="text-3xl font-bold text-primary">
+            <div className="mb-8 flex flex-wrap items-center gap-3">
+              <p className="mr-auto text-3xl font-bold text-primary">
                 {formatPrice(property.price, lang)}
               </p>
+              <SaveButton id={property.id} lang={lang} />
+              <ShareButton title={property.title} lang={lang} />
             </div>
 
             <dl className="mb-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -177,6 +189,26 @@ export default async function PropertyPage({
             </div>
           </div>
         </div>
+
+        {others.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-2xl font-bold mb-8">
+              {inLang(
+                {
+                  EN: 'Similar properties',
+                  RU: 'Похожие объекты',
+                  TH: 'อสังหาริมทรัพย์ที่คล้ายกัน',
+                },
+                lang,
+              )}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {others.map((other) => (
+                <PropertyCard key={other.id} property={other} lang={lang} />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );
