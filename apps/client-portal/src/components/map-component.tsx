@@ -56,7 +56,8 @@ export default function MapComponent({ properties, lang }: MapComponentProps) {
         />
         {properties.map((property) => (
           <Marker
-            key={property.id}
+            // With the title: Leaflet does not change it on a marker it has.
+            key={`${property.id} ${property.title}`}
             position={[property.lat, property.lng]}
             icon={customIcon}
             title={property.title}
