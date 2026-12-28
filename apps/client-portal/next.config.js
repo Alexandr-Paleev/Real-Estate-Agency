@@ -8,9 +8,9 @@ const nextConfig = {
     // Enable server actions if needed
   },
   poweredByHeader: false,
-  // The site shows photos with a plain <img>. This turns /_next/image off:
-  // it would fetch any address for anyone.
-  images: { unoptimized: true },
+  // /_next/image makes smaller only the site's own photos: with no
+  // remotePatterns it refuses to fetch an address of another site.
+  images: { localPatterns: [{ pathname: '/images/**' }] },
   async headers() {
     return [
       {
