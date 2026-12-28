@@ -12,6 +12,7 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
+import { Photo } from '@/components/photo';
 import MapWrapper from '@/components/map-wrapper';
 import { isSold, statusLabel, typeLabel } from '@/lib/labels';
 import { pagePath } from '@/lib/addresses';
@@ -96,10 +97,11 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
               <Card className="overflow-hidden flex flex-col h-full transition-all hover:shadow-xl hover:-translate-y-1 cursor-pointer group">
                 <div className="aspect-video w-full overflow-hidden relative">
                   {property.images?.[0] ? (
-                    <img
+                    <Photo
                       src={property.images[0]}
                       alt={property.title}
-                      className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                      className="object-cover transition-transform group-hover:scale-110"
                     />
                   ) : (
                     <div className="w-full h-full bg-muted" />

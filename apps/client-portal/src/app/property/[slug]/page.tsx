@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/header';
+import { Gallery } from '@/components/gallery';
 import { InquiryForm } from '@/components/inquiry-form';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -81,35 +82,15 @@ export default async function PropertyPage({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <div className="space-y-4">
-            <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-2xl">
-              {property.images?.[0] ? (
-                <img
-                  src={property.images[0]}
-                  alt={property.title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-muted" />
-              )}
-            </div>
-            {property.images && property.images.length > 1 && (
-              <div className="grid grid-cols-3 gap-4">
-                {property.images.slice(1).map((img, idx) => (
-                  <div
-                    key={idx}
-                    className="aspect-video rounded-lg overflow-hidden shadow-md"
-                  >
-                    <img
-                      src={img}
-                      className="w-full h-full object-cover"
-                      alt={`${property.title} ${idx + 2}`}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          {property.images?.length ? (
+            <Gallery
+              photos={property.images}
+              title={property.title}
+              lang={lang}
+            />
+          ) : (
+            <div className="aspect-video rounded-2xl bg-muted" />
+          )}
 
           <div className="flex flex-col justify-start">
             <div className="flex items-center gap-2 mb-4">
