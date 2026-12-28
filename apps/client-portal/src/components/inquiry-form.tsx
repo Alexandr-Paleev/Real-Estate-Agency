@@ -17,6 +17,7 @@ const TEXTS = {
     send: 'Send',
     sending: 'Sending...',
     cancel: 'Cancel',
+    privacy: 'What happens to your data',
     sent: 'Thank you! Your inquiry has been sent.',
     failed: 'Could not send the inquiry. Please try again.',
     tooMany: 'Too many inquiries from your network. Please try again later.',
@@ -31,6 +32,7 @@ const TEXTS = {
     send: 'Отправить',
     sending: 'Отправляем...',
     cancel: 'Отмена',
+    privacy: 'Что будет с вашими данными',
     sent: 'Спасибо! Заявка отправлена.',
     failed: 'Не удалось отправить заявку. Попробуйте ещё раз.',
     tooMany: 'Слишком много заявок из вашей сети. Попробуйте позже.',
@@ -45,6 +47,7 @@ const TEXTS = {
     send: 'ส่ง',
     sending: 'กำลังส่ง...',
     cancel: 'ยกเลิก',
+    privacy: 'ข้อมูลของคุณถูกใช้อย่างไร',
     sent: 'ขอบคุณ เราได้รับข้อความของคุณแล้ว',
     failed: 'ส่งไม่สำเร็จ กรุณาลองอีกครั้ง',
     tooMany: 'มีการส่งข้อความจากเครือข่ายของคุณมากเกินไป กรุณาลองใหม่ภายหลัง',
@@ -143,6 +146,14 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
                     : t.failed}
                 </p>
               )}
+              {/* In a new tab: what is typed here stays. */}
+              <a
+                href={`/privacy?lang=${lang}`}
+                target="_blank"
+                className="block text-sm underline"
+              >
+                {t.privacy}
+              </a>
               <div className="flex gap-3">
                 <Button type="submit" disabled={mutation.isPending}>
                   {mutation.isPending ? t.sending : t.send}

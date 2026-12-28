@@ -1,0 +1,47 @@
+import { Header } from '@/components/header';
+
+const TEXTS = {
+  EN: [
+    'Your personal data',
+    'Phuket Estate is a demonstration project. The inquiry form stores your name, contact and message, the property and the time.',
+    'They are for answering you only, not for advertising, and are not sold. The owner of the site reads them after a login. The site runs on Vercel, its database on Neon, in Frankfurt, Germany.',
+    'An inquiry is stored until the owner deletes it. To get a copy, correct or delete yours earlier, send another inquiry with the same contact and say so.',
+    'The pictures of the map come from OpenStreetMap and unpkg, which see the network address of your device.',
+  ],
+  RU: [
+    'Ваши персональные данные',
+    'Phuket Estate - демонстрационный проект. Форма заявки сохраняет ваше имя, контакт и сообщение, объект и время.',
+    'Они нужны только для ответа вам, не для рекламы, и не продаются. Их читает владелец сайта после входа по паролю. Сайт работает на Vercel, база данных - на Neon, во Франкфурте, Германия.',
+    'Заявка хранится, пока владелец её не удалит. Чтобы получить копию, исправить или удалить свою раньше, отправьте ещё одну заявку с тем же контактом и напишите об этом.',
+    'Изображения карты загружаются с OpenStreetMap и unpkg, они видят сетевой адрес вашего устройства.',
+  ],
+  TH: [
+    'ข้อมูลส่วนบุคคลของคุณ',
+    'Phuket Estate เป็นโครงการสาธิต แบบฟอร์มสอบถามจัดเก็บชื่อ ช่องทางติดต่อ ข้อความ อสังหาริมทรัพย์ และเวลา',
+    'ข้อมูลใช้เพื่อตอบคุณเท่านั้น ไม่ใช้เพื่อการโฆษณาและไม่ถูกขาย เจ้าของเว็บไซต์อ่านได้หลังจากเข้าสู่ระบบ เว็บไซต์ทำงานบน Vercel และฐานข้อมูลอยู่บน Neon ที่แฟรงก์เฟิร์ต ประเทศเยอรมนี',
+    'ข้อสอบถามถูกจัดเก็บจนกว่าเจ้าของจะลบ หากต้องการสำเนา แก้ไข หรือลบก่อนหน้านั้น กรุณาส่งข้อสอบถามอีกครั้งด้วยช่องทางติดต่อเดิมและแจ้งความต้องการ',
+    'ภาพแผนที่มาจาก OpenStreetMap และ unpkg ซึ่งเห็นที่อยู่เครือข่ายของอุปกรณ์ของคุณ',
+  ],
+};
+
+export default async function PrivacyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}) {
+  const { lang = 'EN' } = await searchParams;
+  const [title, ...paragraphs] =
+    TEXTS[lang === 'RU' || lang === 'TH' ? lang : 'EN'];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header currentLang={lang} />
+      <main className="container mx-auto max-w-2xl px-4 py-8 space-y-4">
+        <h1 className="text-3xl font-bold">{title}</h1>
+        {paragraphs.map((text) => (
+          <p key={text}>{text}</p>
+        ))}
+      </main>
+    </div>
+  );
+}

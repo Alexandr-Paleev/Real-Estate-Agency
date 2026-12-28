@@ -20,6 +20,7 @@ import {
 import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrismaService } from '../prisma.service';
+import { notifyOfInquiry } from './notify-of-inquiry';
 
 // Inquiries hold visitors' contacts: anyone may send one, only the admin reads,
 // marks and deletes them.
@@ -84,6 +85,7 @@ export class InquiriesController {
     if (!property) throw new NotFoundException('Property not found');
 
     await this.prisma.inquiry.create({ data: body });
+    await notifyOfInquiry(this.prisma, body.propertyId);
     return { ok: true };
   }
 }
