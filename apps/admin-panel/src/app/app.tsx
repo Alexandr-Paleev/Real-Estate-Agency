@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Edit, LogOut, Plus } from 'lucide-react';
+import { Edit, LogOut, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AddProperty } from './add-property';
+import { DeleteDialog } from './delete-dialog';
 import { EditProperty } from './edit-property';
 import { Login } from './login';
 import { forgetToken, getToken } from './session';
@@ -77,6 +78,7 @@ export function App() {
 
 function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
   const [editedId, setEditedId] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState<Property | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 
   const {
@@ -172,13 +174,22 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button
-                        onClick={() => setEditedId(property.id)}
-                        className="text-indigo-600 hover:text-indigo-900 flex items-center justify-end gap-1 ml-auto"
-                      >
-                        <Edit size={16} />
-                        Edit
-                      </button>
+                      <div className="flex justify-end gap-4">
+                        <button
+                          onClick={() => setEditedId(property.id)}
+                          className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
+                        >
+                          <Edit size={16} />
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => setDeleted(property)}
+                          className="text-red-600 hover:text-red-900 flex items-center gap-1"
+                        >
+                          <Trash2 size={16} />
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -198,6 +209,18 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
           onClose={() => setEditedId(null)}
           onLogOut={onLogOut}
         />
+      )}
+
+      {deleted && (
+        <DeleteDialog
+          heading="Delete the property?"
+          path={`properties/${deleted.id}`}
+          onClose={() => setDeleted(null)}
+          onLogOut={onLogOut}
+        >
+          {deleted.title}, with its texts and the list of its photos. Its page
+          on the site stops working.
+        </DeleteDialog>
       )}
     </div>
   );

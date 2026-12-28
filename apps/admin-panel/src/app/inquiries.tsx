@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { LogOut, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { DeleteDialog } from './delete-dialog';
 import { getToken } from './session';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -80,6 +82,7 @@ function InquiryCard({
   onLogOut,
 }: InquiriesProps & { inquiry: Inquiry }) {
   const queryClient = useQueryClient();
+  const [isDeleting, setIsDeleting] = useState(false);
   const mutation = useMutation({
     mutationFn: async (handled: boolean) => {
       const res = await fetch(`${API_URL}/api/inquiries/${inquiry.id}`, {
@@ -121,19 +124,38 @@ function InquiryCard({
           </p>
         )}
       </div>
-      <label className="mt-3 inline-flex items-center gap-2 text-sm text-gray-700">
-        <input
-          type="checkbox"
-          checked={handled}
-          disabled={mutation.isPending}
-          onChange={(event) => mutation.mutate(event.target.checked)}
-        />
-        Handled
-      </label>
+      <div className="mt-3 flex justify-between text-sm">
+        <label className="inline-flex items-center gap-2 text-gray-700">
+          <input
+            type="checkbox"
+            checked={handled}
+            disabled={mutation.isPending}
+            onChange={(event) => mutation.mutate(event.target.checked)}
+          />
+          Handled
+        </label>
+        <button
+          onClick={() => setIsDeleting(true)}
+          className="text-red-600 hover:text-red-900 flex items-center gap-1"
+        >
+          <Trash2 size={16} />
+          Delete
+        </button>
+      </div>
       {mutation.error && (
         <p role="alert" className="text-red-600 text-sm">
           {mutation.error.message}
         </p>
+      )}
+      {isDeleting && (
+        <DeleteDialog
+          heading="Delete the inquiry?"
+          path={`inquiries/${inquiry.id}`}
+          onClose={() => setIsDeleting(false)}
+          onLogOut={onLogOut}
+        >
+          From {inquiry.name}, {inquiry.contact}.
+        </DeleteDialog>
       )}
     </li>
   );

@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { Property, Translation } from '@prisma/client';
@@ -212,6 +216,34 @@ export class PropertiesService {
     await this.revalidate(tags);
 
     return updatedProperty;
+  }
+
+  /**
+   * Deletes a property with all that belongs to it, or nothing: when it has
+   * another number of inquiries than the admin agreed to, the answer is a 409
+   * with that number.
+   */
+  async remove(id: string, agreedInquiries: number) {
+    const slug = await this.prisma.$transaction(async (tx) => {
+      // The lock holds back an inquiry sent at this moment: it is either
+      // counted below or finds no property.
+      const [property] = await tx.$queryRaw<{ slug: string }[]>`
+        SELECT slug FROM "Property" WHERE id = ${id} FOR UPDATE`;
+      if (!property) throw new NotFoundException('Property not found');
+
+      const { count } = await tx.inquiry.deleteMany({
+        where: { propertyId: id },
+      });
+      // Thrown inside the transaction: the inquiries come back.
+      if (count !== agreedInquiries) {
+        throw new ConflictException({ inquiries: count });
+      }
+      await tx.translation.deleteMany({ where: { entityId: id } });
+      await tx.propertyImage.deleteMany({ where: { propertyId: id } });
+      await tx.property.delete({ where: { id } });
+      return property.slug;
+    });
+    await this.revalidate(['properties', `property-${slug}`]);
   }
 
   private async revalidate(tags: string[]) {

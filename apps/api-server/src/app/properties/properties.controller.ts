@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   Body,
   Patch,
@@ -76,5 +77,16 @@ export class PropertiesController {
       throw new NotFoundException('Property not found');
     }
     return this.propertiesService.update(id, body, lang);
+  }
+
+  /** `inquiries`: how many inquiries the admin agreed to delete with it. */
+  @Delete(':id')
+  @UseGuards(AdminGuard)
+  async remove(
+    @Param('id') id: string,
+    @Query('inquiries') inquiries?: string,
+  ) {
+    await this.propertiesService.remove(id, Number(inquiries ?? 0));
+    return { ok: true };
   }
 }
