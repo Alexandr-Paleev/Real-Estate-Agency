@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
   NotFoundException,
@@ -20,8 +21,8 @@ import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrismaService } from '../prisma.service';
 
-// Inquiries hold visitors' contacts: anyone may send one, only the admin reads
-// and marks them.
+// Inquiries hold visitors' contacts: anyone may send one, only the admin reads,
+// marks and deletes them.
 @Controller('inquiries')
 export class InquiriesController {
   constructor(private readonly prisma: PrismaService) {}
@@ -61,6 +62,14 @@ export class InquiriesController {
       where: { id },
       data: { handled },
     });
+    if (!count) throw new NotFoundException('Inquiry not found');
+    return { ok: true };
+  }
+
+  @Delete(':id')
+  @UseGuards(AdminGuard)
+  async remove(@Param('id') id: string) {
+    const { count } = await this.prisma.inquiry.deleteMany({ where: { id } });
     if (!count) throw new NotFoundException('Inquiry not found');
     return { ok: true };
   }
