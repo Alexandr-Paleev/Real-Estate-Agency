@@ -47,7 +47,7 @@ export const formatPrice = (price: number, lang: string) =>
     minimumFractionDigits: 0,
   }).format(price);
 
-const TENURES: Record<string, Texts> = {
+export const TENURES: Record<string, Texts> = {
   FREEHOLD: {
     EN: 'Freehold',
     RU: 'Полная собственность',

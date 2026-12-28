@@ -66,6 +66,7 @@ export class PropertiesService {
 
     return {
       ...rest,
+      price: Number(rest.price), // Prisma's Decimal is a string in JSON
       title: getContent('title'),
       description: getContent('description'),
       images: images.map((img) => img.url),

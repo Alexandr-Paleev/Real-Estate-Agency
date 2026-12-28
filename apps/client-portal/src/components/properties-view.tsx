@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { useSearchParams } from 'next/navigation';
+import { Filters } from '@/components/filters';
 import {
   Card,
   CardContent,
@@ -15,6 +15,7 @@ import {
 import MapWrapper from '@/components/map-wrapper';
 import { isSold, statusLabel, typeLabel } from '@/lib/labels';
 import { pagePath } from '@/lib/addresses';
+import { select } from '@/lib/filters';
 import { facts, formatPrice, type Property } from '@/lib/property';
 
 interface PropertiesViewProps {
@@ -23,12 +24,6 @@ interface PropertiesViewProps {
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-
-const FILTER_LABELS = {
-  ALL: { EN: 'All', RU: 'Все', TH: 'ทั้งหมด' },
-  VILLA: { EN: 'Villa', RU: 'Виллы', TH: 'วิลล่า' },
-  CONDO: { EN: 'Condo', RU: 'Кондо', TH: 'คอนโด' },
-};
 
 async function fetchProperties(lang: string): Promise<Property[]> {
   const res = await fetch(`${API_URL}/api/properties?lang=${lang}`);
@@ -39,7 +34,7 @@ async function fetchProperties(lang: string): Promise<Property[]> {
 }
 
 export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
-  const [filterType, setFilterType] = useState<string>('ALL');
+  const params = new URLSearchParams(useSearchParams() ?? '');
 
   const { data: properties = [], isRefetching } = useQuery({
     queryKey: ['properties', lang],
@@ -48,14 +43,7 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
     refetchOnWindowFocus: true,
   });
 
-  const filteredProperties = useMemo(() => {
-    const shown =
-      filterType === 'ALL'
-        ? properties
-        : properties.filter((p) => p.type === filterType);
-    // What is sold comes last.
-    return [...shown].sort((a, b) => Number(isSold(a)) - Number(isSold(b)));
-  }, [properties, filterType]);
+  const filteredProperties = select(properties, params);
 
   return (
     <>
@@ -71,41 +59,24 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
 
       <MapWrapper properties={filteredProperties} lang={lang} />
 
-      <div className="my-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">
-            {lang === 'RU'
-              ? 'Объекты'
-              : lang === 'TH'
-                ? 'อสังหาริมทรัพย์'
-                : 'Properties'}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {lang === 'RU'
-              ? `Найдено объектов: ${filteredProperties.length}`
-              : lang === 'TH'
-                ? `พบ ${filteredProperties.length} รายการ`
-                : `${filteredProperties.length} properties found`}
-          </p>
-        </div>
-
-        <div className="flex gap-2 bg-muted p-1 rounded-lg">
-          {(['ALL', 'VILLA', 'CONDO'] as const).map((type) => (
-            <Button
-              key={type}
-              variant={filterType === type ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setFilterType(type)}
-            >
-              {
-                FILTER_LABELS[type][
-                  lang === 'RU' || lang === 'TH' ? lang : 'EN'
-                ]
-              }
-            </Button>
-          ))}
-        </div>
+      <div className="my-8">
+        <h2 className="text-2xl font-bold">
+          {lang === 'RU'
+            ? 'Объекты'
+            : lang === 'TH'
+              ? 'อสังหาริมทรัพย์'
+              : 'Properties'}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {lang === 'RU'
+            ? `Найдено объектов: ${filteredProperties.length}`
+            : lang === 'TH'
+              ? `พบ ${filteredProperties.length} รายการ`
+              : `${filteredProperties.length} properties found`}
+        </p>
       </div>
+
+      <Filters params={params} lang={lang} />
 
       {filteredProperties.length === 0 ? (
         <div className="text-center py-24 border-2 border-dashed rounded-xl text-muted-foreground">
