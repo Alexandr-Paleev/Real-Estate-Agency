@@ -9,8 +9,9 @@ const nextConfig = {
   },
   poweredByHeader: false,
   // /_next/image makes smaller only the site's own photos: with no
-  // remotePatterns it refuses to fetch an address of another site.
-  images: { localPatterns: [{ pathname: '/images/**' }] },
+  // remotePatterns it refuses to fetch an address of another site. Without a
+  // query in the address: each new one would count against Vercel's limit.
+  images: { localPatterns: [{ pathname: '/images/**', search: '' }] },
   async headers() {
     return [
       {
