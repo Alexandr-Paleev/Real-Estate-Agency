@@ -1,0 +1,59 @@
+'use client';
+
+import { FILTERS } from '@/lib/filters';
+import { inLang } from '@/lib/labels';
+import { Button } from './ui/button';
+
+interface FiltersProps {
+  params: URLSearchParams;
+  lang: string;
+}
+
+/** Keeps the choice in the page's address: it can be sent and gone back to. */
+export function setFilters(params: URLSearchParams) {
+  const query = params.toString();
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname + (query && `?${query}`),
+  );
+}
+
+export function Filters({ params, lang }: FiltersProps) {
+  const change = (name: string, value: string) => {
+    // Not from params: they come a moment later than the address.
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setFilters(next);
+  };
+
+  return (
+    <div className="mb-8 flex flex-wrap items-end gap-4">
+      {Object.entries(FILTERS).map(([name, { label, options }]) => (
+        <label key={name} className="text-sm text-muted-foreground">
+          {inLang(label, lang)}
+          <select
+            value={params.get(name) ?? ''}
+            onChange={(event) => change(name, event.target.value)}
+            className="mt-1 block h-10 rounded-md border border-input bg-background px-3 text-foreground"
+          >
+            {options.map(([value, text]) => (
+              <option key={value} value={value}>
+                {inLang(text, lang)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      {params.size > 0 && (
+        <Button
+          variant="outline"
+          onClick={() => setFilters(new URLSearchParams())}
+        >
+          {inLang({ EN: 'Reset', RU: 'Сбросить', TH: 'ล้างตัวกรอง' }, lang)}
+        </Button>
+      )}
+    </div>
+  );
+}

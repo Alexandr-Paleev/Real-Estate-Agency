@@ -1,6 +1,6 @@
 export type Texts = Record<'EN' | 'RU' | 'TH', string>;
 
-const TYPES: Record<string, Texts> = {
+export const TYPES: Record<string, Texts> = {
   VILLA: { EN: 'Villa', RU: 'Вилла', TH: 'วิลล่า' },
   CONDO: { EN: 'Condo', RU: 'Кондо', TH: 'คอนโด' },
 };
