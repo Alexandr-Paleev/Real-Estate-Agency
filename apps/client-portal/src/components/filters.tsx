@@ -43,6 +43,13 @@ export function Filters({ params, lang }: FiltersProps) {
                 {inLang(text, lang)}
               </option>
             ))}
+            {/* From an address or a search in words: any number may come. */}
+            {params.has(name) &&
+              !options.some(([value]) => value === params.get(name)) && (
+                <option value={params.get(name) ?? ''}>
+                  {Number(params.get(name)).toLocaleString('en-US')}
+                </option>
+              )}
           </select>
         </label>
       ))}
