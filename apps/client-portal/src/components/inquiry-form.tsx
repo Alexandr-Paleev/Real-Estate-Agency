@@ -3,6 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
+import { pagePath } from '@/lib/addresses';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -148,7 +149,7 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
               )}
               {/* In a new tab: what is typed here stays. */}
               <a
-                href={`/privacy?lang=${lang}`}
+                href={pagePath(lang, '/privacy')}
                 target="_blank"
                 className="block text-sm underline"
               >

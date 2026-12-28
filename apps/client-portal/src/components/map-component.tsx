@@ -5,7 +5,8 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import Link from 'next/link';
 import { isSold, statusLabel } from '@/lib/labels';
-import type { Property } from '@/lib/property';
+import { pagePath } from '@/lib/addresses';
+import { formatPrice, type Property } from '@/lib/property';
 
 // Fix Leaflet icons in Next.js
 const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
@@ -57,7 +58,7 @@ export default function MapComponent({ properties, lang }: MapComponentProps) {
             <Popup>
               <div className="text-center">
                 <h3 className="font-bold text-sm mb-1">
-                  <Link href={`/property/${property.slug}?lang=${lang}`}>
+                  <Link href={pagePath(lang, `/property/${property.slug}`)}>
                     {property.title}
                   </Link>
                 </h3>
@@ -67,11 +68,7 @@ export default function MapComponent({ properties, lang }: MapComponentProps) {
                   </p>
                 )}
                 <p className="text-primary font-semibold">
-                  {new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
-                    style: 'currency',
-                    currency: 'THB',
-                    minimumFractionDigits: 0,
-                  }).format(property.price)}
+                  {formatPrice(property.price, lang)}
                 </p>
               </div>
             </Popup>
