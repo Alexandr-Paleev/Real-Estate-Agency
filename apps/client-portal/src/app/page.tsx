@@ -3,6 +3,7 @@ import { PropertiesView } from '@/components/properties-view';
 import { alternates } from '@/lib/addresses';
 import { inLang } from '@/lib/labels';
 import { getProperties } from '@/lib/property';
+import { hasWordSearch } from '@/lib/word-search';
 
 const TITLE = {
   EN: 'Phuket Villas',
@@ -40,7 +41,11 @@ export default async function Index({ searchParams }: PageProps) {
       <main className="container mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold mb-8">{inLang(TITLE, lang)}</h1>
 
-        <PropertiesView initialData={properties} lang={lang} />
+        <PropertiesView
+          initialData={properties}
+          lang={lang}
+          hasWordSearch={hasWordSearch()}
+        />
       </main>
     </div>
   );

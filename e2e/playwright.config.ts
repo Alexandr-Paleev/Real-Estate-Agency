@@ -13,6 +13,9 @@ const env = {
   ADMIN_PASSWORD: 'browser-tests',
   REVALIDATE_SECRET: 'browser-tests',
   CONTACT_WHATSAPP: '+66 00 000 0000',
+  // Made up: they turn the search in words on, the test answers for the model.
+  CLOUDFLARE_ACCOUNT_ID: 'browser-tests',
+  CLOUDFLARE_API_TOKEN: 'browser-tests',
 };
 
 // The built applications, as they go online. A server that already runs is not

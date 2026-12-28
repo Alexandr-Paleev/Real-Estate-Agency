@@ -20,6 +20,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 - **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database. Each language has its own addresses (`/en`, `/ru`, `/th`), page titles, previews of shared links and a place in `sitemap.xml`.
 - **Dynamic Property Management**: Adding, editing and deleting properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates, photos, a floor plan and facts (bedrooms, bathrooms, areas, ownership). Photos are uploaded from the computer to Vercel Blob, made small in the browser, or given as addresses.
 - **Server-Side Revalidation**: When a property is added, edited or deleted, the API triggers Next.js On-Demand Revalidation, so the client portal shows the new data at once.
+- **Search in Words**: "villa, 3 bedrooms, up to 50 million", in any of the three languages, turns into the filters. A model of Cloudflare Workers AI reads it; without its key the site has only the filters.
 - **Favourites**: Saved properties stay in the visitor's browser; a property's page has a share button and similar properties.
 - **Photos**: A gallery in full size; the site's own photos are sent in the size of the screen.
 - **Rate Limits**: Logins and inquiries are limited by the visitor's address.
@@ -108,7 +109,13 @@ npm test --workspaces --if-present
 npm run build
 ```
 
-Then it runs the browser tests: the map in three languages, an inquiry, an edit that shows on the site. They need Google Chrome, the build above, free ports 3000, 4200 and 4300, and a database of their own, because they write into it:
+The search in words has 15 examples for the real model. They run only with Cloudflare's two variables set, so not in CI:
+
+```bash
+npm test -w @real-estate-agency/client-portal -- examples
+```
+
+Then CI runs the browser tests: the map in three languages, an inquiry, an edit that shows on the site. They need Google Chrome, the build above, free ports 3000, 4200 and 4300, and a database of their own, because they write into it:
 
 ```bash
 docker exec real-estate-db createdb -U postgres e2e
@@ -125,7 +132,7 @@ The three applications are three Vercel projects made from this repository. Each
 | Vercel project | Root Directory       | Environment variables                                                                                                                                                                                                |
 | -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | API            | `apps/api-server`    | `DATABASE_URL`, `ADMIN_PASSWORD`, `LOGIN_SECRET`, `REVALIDATE_SECRET`, `CLIENT_PORTAL_URL`, `ADMIN_PANEL_URL`; for messages `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`; for uploads connect a public Vercel Blob store |
-| Client portal  | `apps/client-portal` | `NEXT_PUBLIC_API_URL`, `REVALIDATE_SECRET` (the API's); for chat buttons `CONTACT_WHATSAPP`, `CONTACT_TELEGRAM`, `CONTACT_LINE`                                                                                      |
+| Client portal  | `apps/client-portal` | `NEXT_PUBLIC_API_URL`, `REVALIDATE_SECRET` (the API's); for chat buttons `CONTACT_WHATSAPP`, `CONTACT_TELEGRAM`, `CONTACT_LINE`; for the search in words `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`             |
 | Admin panel    | `apps/admin-panel`   | `VITE_API_URL`                                                                                                                                                                                                       |
 
 1. Run step 5 of the installation with the online database's address in `DATABASE_URL`. Do it before anyone opens the site: an empty list stays in the site's cache.

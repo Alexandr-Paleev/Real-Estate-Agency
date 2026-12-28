@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { Filters } from '@/components/filters';
 import { PropertyCard } from '@/components/property-card';
+import { WordSearch } from '@/components/word-search';
 import MapWrapper from '@/components/map-wrapper';
 import { select } from '@/lib/filters';
 import { useSaved } from '@/lib/saved';
@@ -12,6 +13,7 @@ import type { Property } from '@/lib/property';
 interface PropertiesViewProps {
   initialData: Property[];
   lang: string;
+  hasWordSearch?: boolean;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
@@ -24,7 +26,11 @@ async function fetchProperties(lang: string): Promise<Property[]> {
   return res.json();
 }
 
-export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
+export function PropertiesView({
+  initialData,
+  lang,
+  hasWordSearch,
+}: PropertiesViewProps) {
   const params = new URLSearchParams(useSearchParams() ?? '');
 
   const { data: properties = [], isRefetching } = useQuery({
@@ -70,6 +76,7 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
         </p>
       </div>
 
+      {hasWordSearch && <WordSearch lang={lang} />}
       <Filters params={params} lang={lang} />
 
       {filteredProperties.length === 0 ? (
