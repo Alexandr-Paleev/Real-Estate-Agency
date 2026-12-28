@@ -14,10 +14,11 @@ const MapComponent = dynamic(() => import('./map-component'), {
 interface Property {
   id: string;
   title: string;
-  description: string;
   price: number;
-  lat?: number;
-  lng?: number;
+  lat: number;
+  lng: number;
+  status: string;
+  slug: string;
 }
 
 interface MapWrapperProps {

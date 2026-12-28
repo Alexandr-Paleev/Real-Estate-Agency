@@ -3,6 +3,8 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import Link from 'next/link';
+import { isSold, statusLabel } from '@/lib/labels';
 
 // Fix Leaflet icons in Next.js
 const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
@@ -24,10 +26,11 @@ const customIcon = L.icon({
 interface Property {
   id: string;
   title: string;
-  description: string;
   price: number;
-  lat?: number;
-  lng?: number;
+  lat: number;
+  lng: number;
+  status: string;
+  slug: string;
 }
 
 interface MapComponentProps {
@@ -49,32 +52,39 @@ export default function MapComponent({ properties, lang }: MapComponentProps) {
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {properties.map((property) => {
-          // Use real coordinates if available, otherwise fallback to random near Phuket center (for safety)
-          // But user said "В базе уже есть реальные lat и lng", so we prioritize them.
-          // Adding a small fallback just in case some data is missing to avoid crash.
-          const lat = property.lat ?? 7.95 + (Math.random() - 0.5) * 0.1;
-          const lng = property.lng ?? 98.33 + (Math.random() - 0.5) * 0.1;
-
-          return (
-            <Marker key={property.id} position={[lat, lng]} icon={customIcon}>
-              <Popup>
-                <div className="text-center">
-                  <h3 className="font-bold text-sm mb-1">{property.title}</h3>
-                  <p className="text-primary font-semibold">
-                    {new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
-                      style: 'currency',
-                      currency: 'THB',
-                      minimumFractionDigits: 0,
-                    }).format(property.price)}
+        {properties.map((property) => (
+          <Marker
+            key={property.id}
+            position={[property.lat, property.lng]}
+            icon={customIcon}
+            title={property.title}
+            opacity={isSold(property) ? 0.5 : 1}
+          >
+            <Popup>
+              <div className="text-center">
+                <h3 className="font-bold text-sm mb-1">
+                  <Link href={`/property/${property.slug}?lang=${lang}`}>
+                    {property.title}
+                  </Link>
+                </h3>
+                {isSold(property) && (
+                  <p className="font-bold text-red-700">
+                    {statusLabel(property.status, lang)}
                   </p>
-                </div>
-              </Popup>
-            </Marker>
-          );
-        })}
+                )}
+                <p className="text-primary font-semibold">
+                  {new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
+                    style: 'currency',
+                    currency: 'THB',
+                    minimumFractionDigits: 0,
+                  }).format(property.price)}
+                </p>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
       </MapContainer>
     </div>
   );

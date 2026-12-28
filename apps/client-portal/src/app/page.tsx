@@ -6,9 +6,10 @@ interface Property {
   title: string;
   description: string;
   price: number;
-  lat?: number;
-  lng?: number;
+  lat: number;
+  lng: number;
   type: string;
+  status: string;
   slug: string;
 }
 
