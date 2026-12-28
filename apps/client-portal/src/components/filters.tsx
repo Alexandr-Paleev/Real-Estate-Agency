@@ -46,6 +46,14 @@ export function Filters({ params, lang }: FiltersProps) {
           </select>
         </label>
       ))}
+      <Button
+        variant="outline"
+        aria-pressed={params.has('saved')}
+        className="aria-pressed:border-primary aria-pressed:text-primary"
+        onClick={() => change('saved', params.has('saved') ? '' : '1')}
+      >
+        ♥ {inLang({ EN: 'Saved', RU: 'Сохранённые', TH: 'ที่บันทึกไว้' }, lang)}
+      </Button>
       {params.size > 0 && (
         <Button
           variant="outline"

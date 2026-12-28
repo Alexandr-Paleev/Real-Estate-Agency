@@ -34,7 +34,7 @@ export async function getProperties(lang: string): Promise<Property[]> {
       throw new Error('Failed to fetch properties');
     }
 
-    return res.json();
+    return await res.json();
   } catch (error) {
     console.error('Error fetching properties:', error);
     return [];
@@ -64,6 +64,19 @@ export const TENURES: Record<string, Texts> = {
 const squareMetres = (area: number | null | undefined, lang: string) =>
   area &&
   `${area.toLocaleString('en-US')} ${inLang({ EN: 'm²', RU: 'м²', TH: 'ตร.ม.' }, lang)}`;
+
+/** Up to three others for sale of the same type, the nearest in price first. */
+export const similar = (property: Property, all: Property[]) =>
+  all
+    .filter(
+      ({ id, type, status }) =>
+        id !== property.id && type === property.type && status !== 'SOLD',
+    )
+    .sort(
+      (a, b) =>
+        Math.abs(a.price - property.price) - Math.abs(b.price - property.price),
+    )
+    .slice(0, 3);
 
 /** What is known of a property, as names and values to show. */
 export function facts(property: Property, lang: string) {
