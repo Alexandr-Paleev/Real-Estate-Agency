@@ -1,4 +1,5 @@
 import { Header } from '@/components/header';
+import { alternates } from '@/lib/addresses';
 
 const TEXTS = {
   EN: [
@@ -24,14 +25,24 @@ const TEXTS = {
   ],
 };
 
-export default async function PrivacyPage({
-  searchParams,
-}: {
+const textsIn = (lang: string) =>
+  TEXTS[lang === 'RU' || lang === 'TH' ? lang : 'EN'];
+
+interface PageProps {
   searchParams: Promise<{ lang?: string }>;
-}) {
+}
+
+export async function generateMetadata({ searchParams }: PageProps) {
   const { lang = 'EN' } = await searchParams;
-  const [title, ...paragraphs] =
-    TEXTS[lang === 'RU' || lang === 'TH' ? lang : 'EN'];
+  return {
+    title: `${textsIn(lang)[0]} - Phuket Estate`,
+    alternates: alternates(lang, '/privacy'),
+  };
+}
+
+export default async function PrivacyPage({ searchParams }: PageProps) {
+  const { lang = 'EN' } = await searchParams;
+  const [title, ...paragraphs] = textsIn(lang);
 
   return (
     <div className="min-h-screen bg-background">

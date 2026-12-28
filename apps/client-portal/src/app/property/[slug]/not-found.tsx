@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { pagePath } from '@/lib/addresses';
 
 export default function PropertyNotFound() {
-  const lang = useSearchParams().get('lang') || 'EN';
+  const lang = usePathname().slice(1, 3).toUpperCase();
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
@@ -16,7 +17,7 @@ export default function PropertyNotFound() {
             ? 'ไม่พบอสังหาริมทรัพย์'
             : 'Property Not Found'}
       </h1>
-      <Link href={`/?lang=${lang}`}>
+      <Link href={pagePath(lang)}>
         <Button>
           {lang === 'RU'
             ? 'Назад к списку'

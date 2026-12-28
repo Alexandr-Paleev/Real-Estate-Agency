@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/card';
 import MapWrapper from '@/components/map-wrapper';
 import { isSold, statusLabel, typeLabel } from '@/lib/labels';
-import { facts, type Property } from '@/lib/property';
+import { pagePath } from '@/lib/addresses';
+import { facts, formatPrice, type Property } from '@/lib/property';
 
 interface PropertiesViewProps {
   initialData: Property[];
@@ -55,14 +56,6 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
     // What is sold comes last.
     return [...shown].sort((a, b) => Number(isSold(a)) - Number(isSold(b)));
   }, [properties, filterType]);
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
-      style: 'currency',
-      currency: 'THB',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
 
   return (
     <>
@@ -127,7 +120,7 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
           {filteredProperties.map((property) => (
             <Link
               key={property.id}
-              href={`/property/${property.slug}?lang=${lang}`}
+              href={pagePath(lang, `/property/${property.slug}`)}
             >
               <Card className="overflow-hidden flex flex-col h-full transition-all hover:shadow-xl hover:-translate-y-1 cursor-pointer group">
                 <div className="aspect-video w-full overflow-hidden relative">
@@ -167,7 +160,7 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
                 </CardContent>
                 <CardFooter className="border-t pt-4 flex justify-between items-center bg-muted/30">
                   <p className="font-bold text-xl text-primary">
-                    {formatPrice(property.price)}
+                    {formatPrice(property.price, lang)}
                   </p>
                   <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                     {lang === 'RU'

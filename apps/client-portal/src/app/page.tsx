@@ -1,34 +1,36 @@
 import { Header } from '@/components/header';
 import { PropertiesView } from '@/components/properties-view';
-import type { Property } from '@/lib/property';
+import { alternates } from '@/lib/addresses';
+import { inLang } from '@/lib/labels';
+import { getProperties } from '@/lib/property';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const TITLE = {
+  EN: 'Phuket Villas',
+  RU: 'Виллы на Пхукете',
+  TH: 'วิลล่าในภูเก็ต',
+};
 
-async function getProperties(lang: string): Promise<Property[]> {
-  try {
-    const res = await fetch(`${API_URL}/api/properties?lang=${lang}`, {
-      cache: 'force-cache',
-      next: { tags: ['properties'] },
-    });
+const DESCRIPTION = {
+  EN: 'Villas and condos for sale in Phuket, Thailand, on a map and in a list.',
+  RU: 'Виллы и кондо на продажу на Пхукете, Таиланд: на карте и списком.',
+  TH: 'วิลล่าและคอนโดขายในภูเก็ต ประเทศไทย บนแผนที่และในรายการ',
+};
 
-    if (!res.ok) {
-      throw new Error('Failed to fetch properties');
-    }
-
-    return res.json();
-  } catch (error) {
-    console.error('Error fetching properties:', error);
-    return [];
-  }
+interface PageProps {
+  searchParams: Promise<{ lang?: string }>;
 }
 
-export default async function Index({
-  searchParams,
-}: {
-  searchParams: Promise<{ lang?: string }>;
-}) {
-  const resolvedSearchParams = await searchParams;
-  const lang = resolvedSearchParams.lang || 'EN';
+export async function generateMetadata({ searchParams }: PageProps) {
+  const { lang = 'EN' } = await searchParams;
+  return {
+    title: `${inLang(TITLE, lang)} - Phuket Estate`,
+    description: inLang(DESCRIPTION, lang),
+    alternates: alternates(lang),
+  };
+}
+
+export default async function Index({ searchParams }: PageProps) {
+  const { lang = 'EN' } = await searchParams;
   const properties = await getProperties(lang);
 
   return (
@@ -36,13 +38,7 @@ export default async function Index({
       <Header currentLang={lang} />
 
       <main className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">
-          {lang === 'RU'
-            ? 'Виллы на Пхукете'
-            : lang === 'TH'
-              ? 'วิลล่าในภูเก็ต'
-              : 'Phuket Villas'}
-        </h1>
+        <h1 className="text-3xl font-bold mb-8">{inLang(TITLE, lang)}</h1>
 
         <PropertiesView initialData={properties} lang={lang} />
       </main>

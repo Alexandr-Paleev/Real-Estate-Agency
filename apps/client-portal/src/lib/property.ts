@@ -20,6 +20,33 @@ export interface Property {
   tenure?: string | null;
 }
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+
+export async function getProperties(lang: string): Promise<Property[]> {
+  try {
+    const res = await fetch(`${API_URL}/api/properties?lang=${lang}`, {
+      cache: 'force-cache',
+      next: { tags: ['properties'] },
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to fetch properties');
+    }
+
+    return res.json();
+  } catch (error) {
+    console.error('Error fetching properties:', error);
+    return [];
+  }
+}
+
+export const formatPrice = (price: number, lang: string) =>
+  new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
+    style: 'currency',
+    currency: 'THB',
+    minimumFractionDigits: 0,
+  }).format(price);
+
 const TENURES: Record<string, Texts> = {
   FREEHOLD: {
     EN: 'Freehold',

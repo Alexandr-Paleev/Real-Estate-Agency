@@ -1,10 +1,12 @@
+import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { InquiryForm } from '@/components/inquiry-form';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { statusLabel, typeLabel } from '@/lib/labels';
-import { facts, type Property } from '@/lib/property';
+import { alternates, pagePath } from '@/lib/addresses';
+import { facts, formatPrice, type Property } from '@/lib/property';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -26,26 +28,39 @@ async function getProperty(
   return body ? JSON.parse(body) : null;
 }
 
+interface PageProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string }>;
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const { lang = 'EN' } = await searchParams;
+  const property = await getProperty(slug, lang);
+  if (!property) return {};
+
+  const title = `${property.title}, ${formatPrice(property.price, lang)}`;
+  const { description, images } = property;
+  return {
+    title,
+    description,
+    alternates: alternates(lang, `/property/${slug}`),
+    openGraph: { title, description, images: images?.slice(0, 1) },
+  };
+}
+
 export default async function PropertyPage({
   params,
   searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ lang?: string }>;
-}) {
+}: PageProps) {
   const { slug } = await params;
   const { lang = 'EN' } = await searchParams;
   const property = await getProperty(slug, lang);
 
   if (!property) notFound();
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat(lang === 'TH' ? 'th-TH' : 'en-US', {
-      style: 'currency',
-      currency: 'THB',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,7 +68,7 @@ export default async function PropertyPage({
 
       <main className="container mx-auto px-4 py-8">
         <div className="mb-6">
-          <Link href={`/?lang=${lang}`}>
+          <Link href={pagePath(lang)}>
             <Button variant="outline" size="sm">
               ←{' '}
               {lang === 'RU'
@@ -112,7 +127,7 @@ export default async function PropertyPage({
 
             <div className="mb-8">
               <p className="text-3xl font-bold text-primary">
-                {formatPrice(property.price)}
+                {formatPrice(property.price, lang)}
               </p>
             </div>
 

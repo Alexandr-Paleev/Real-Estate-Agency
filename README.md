@@ -17,7 +17,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 
 - **Property Catalog on a Map**: All properties on a map of Phuket (Leaflet, OpenStreetMap) and in a list with a filter by type.
 - **Inquiries**: A visitor leaves an inquiry on the property's page; the admin reads it in the admin panel and marks it as handled or deletes it. A message in Telegram tells of a new one, without the visitor's contacts.
-- **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database.
+- **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database. Each language has its own addresses (`/en`, `/ru`, `/th`), page titles, previews of shared links and a place in `sitemap.xml`.
 - **Dynamic Property Management**: Adding, editing and deleting properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates, photo addresses and facts (bedrooms, bathrooms, areas, ownership).
 - **Server-Side Revalidation**: When a property is added, edited or deleted, the API triggers Next.js On-Demand Revalidation, so the client portal shows the new data at once.
 - **Rate Limits**: Logins and inquiries are limited by the visitor's address.
