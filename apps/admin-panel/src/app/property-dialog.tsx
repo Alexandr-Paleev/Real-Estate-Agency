@@ -1,6 +1,7 @@
 import type { PropertyFields } from '@real-estate-agency/db';
 import type { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
+import { PhotoUpload } from './photo-upload';
 
 export const INPUT =
   'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500';
@@ -29,6 +30,7 @@ interface PropertyDialogProps {
 export function PropertyDialog(props: PropertyDialogProps) {
   const {
     register,
+    setValue,
     formState: { errors },
   } = useFormContext<PropertyFields>();
 
@@ -140,6 +142,20 @@ export function PropertyDialog(props: PropertyDialogProps) {
           </div>
 
           {props.children}
+
+          <label className={LABEL}>
+            Floor plan address, optional
+            <input
+              type="text"
+              {...register('plan', { setValueAs: (v) => v?.trim() || null })}
+              className={INPUT}
+            />
+            <FieldError message={errors.plan?.message} />
+          </label>
+          <PhotoUpload
+            label="Or upload the floor plan"
+            onUploaded={(url) => setValue('plan', url)}
+          />
 
           {props.error && (
             <p role="alert" className="text-red-600 text-sm">

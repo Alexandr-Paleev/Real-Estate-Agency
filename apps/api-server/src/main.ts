@@ -17,6 +17,8 @@ async function bootstrap() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     next();
   });
+  // A photo is a body of its own. Vercel lets no more than 4.5 MB through.
+  app.useBodyParser('raw', { type: 'image/jpeg', limit: '4mb' });
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 

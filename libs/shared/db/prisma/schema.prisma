@@ -24,6 +24,7 @@ model Property {
   area      Int?    // of the house or flat, in square metres
   landArea  Int?    // in square metres
   tenure    String? // FREEHOLD, LEASEHOLD
+  plan      String? // the address of the floor plan's picture
   
   agentId   String?
   agent     Agent?   @relation(fields: [agentId], references: [id])

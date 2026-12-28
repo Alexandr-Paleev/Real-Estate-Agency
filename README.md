@@ -18,7 +18,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 - **Property Catalog on a Map**: All properties on a map of Phuket (Leaflet, OpenStreetMap) and in a list, with filters by type, bedrooms, price and ownership and an order by price or date. The choice is in the page's address.
 - **Inquiries**: A visitor leaves an inquiry on the property's page; the admin reads it in the admin panel and marks it as handled or deletes it. A message in Telegram tells of a new one, without the visitor's contacts.
 - **Multilingual Support**: Real-time localization (RU, EN, TH) for property titles and descriptions stored in the database. Each language has its own addresses (`/en`, `/ru`, `/th`), page titles, previews of shared links and a place in `sitemap.xml`.
-- **Dynamic Property Management**: Adding, editing and deleting properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates, photo addresses and facts (bedrooms, bathrooms, areas, ownership).
+- **Dynamic Property Management**: Adding, editing and deleting properties in the admin panel, behind a login: texts in three languages, type, status, price, coordinates, photos, a floor plan and facts (bedrooms, bathrooms, areas, ownership). Photos are uploaded from the computer to Vercel Blob, made small in the browser, or given as addresses.
 - **Server-Side Revalidation**: When a property is added, edited or deleted, the API triggers Next.js On-Demand Revalidation, so the client portal shows the new data at once.
 - **Photos**: A gallery in full size; the site's own photos are sent in the size of the screen.
 - **Rate Limits**: Logins and inquiries are limited by the visitor's address.
@@ -121,11 +121,11 @@ npm run e2e
 
 The three applications are three Vercel projects made from this repository. Each has its own `vercel.json`, and only `main` is deployed. The database is any PostgreSQL the API can reach; `vercel.json` puts the functions in Frankfurt (`fra1`), so keep the database near.
 
-| Vercel project | Root Directory       | Environment variables                                                                                                                                                |
-| -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API            | `apps/api-server`    | `DATABASE_URL`, `ADMIN_PASSWORD`, `LOGIN_SECRET`, `REVALIDATE_SECRET`, `CLIENT_PORTAL_URL`, `ADMIN_PANEL_URL`; for messages `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
-| Client portal  | `apps/client-portal` | `NEXT_PUBLIC_API_URL`, `REVALIDATE_SECRET` (the API's)                                                                                                               |
-| Admin panel    | `apps/admin-panel`   | `VITE_API_URL`                                                                                                                                                       |
+| Vercel project | Root Directory       | Environment variables                                                                                                                                                                                                |
+| -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API            | `apps/api-server`    | `DATABASE_URL`, `ADMIN_PASSWORD`, `LOGIN_SECRET`, `REVALIDATE_SECRET`, `CLIENT_PORTAL_URL`, `ADMIN_PANEL_URL`; for messages `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`; for uploads connect a public Vercel Blob store |
+| Client portal  | `apps/client-portal` | `NEXT_PUBLIC_API_URL`, `REVALIDATE_SECRET` (the API's)                                                                                                                                                               |
+| Admin panel    | `apps/admin-panel`   | `VITE_API_URL`                                                                                                                                                                                                       |
 
 1. Run step 5 of the installation with the online database's address in `DATABASE_URL`. Do it before anyone opens the site: an empty list stays in the site's cache.
 2. Deploy the API, then the other two with its address.

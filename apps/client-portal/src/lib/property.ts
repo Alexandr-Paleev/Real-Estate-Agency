@@ -18,6 +18,7 @@ export interface Property {
   area?: number | null;
   landArea?: number | null;
   tenure?: string | null;
+  plan?: string | null;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';

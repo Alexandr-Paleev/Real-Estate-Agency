@@ -6,22 +6,21 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormProvider, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { PhotoUpload } from './photo-upload';
 import { FieldError, INPUT, LABEL, PropertyDialog } from './property-dialog';
 import { getToken } from './session';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
+const toLines = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 // The form keeps the photos as one text, an address on each line.
 const formSchema = editPropertySchema.extend({
-  images: z
-    .string()
-    .transform((text) =>
-      text
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean),
-    )
-    .pipe(editPropertySchema.shape.images),
+  images: z.string().transform(toLines).pipe(editPropertySchema.shape.images),
 });
 
 interface EditPropertyProps {
@@ -83,6 +82,10 @@ function EditForm({
     defaultValues: { ...property, images: property.images.join('\n') },
   });
 
+  const photos = toLines(form.watch('images'));
+  const setPhotos = (lines: string[]) =>
+    form.setValue('images', lines.join('\n'));
+
   const mutation = useMutation({
     mutationFn: async (data: EditPropertyFormData) => {
       const res = await fetch(`${API_URL}/api/properties/${id}`, {
@@ -126,6 +129,33 @@ function EditForm({
           <textarea rows={3} {...form.register('images')} className={INPUT} />
           <FieldError message={form.formState.errors.images?.message} />
         </label>
+        <div className="flex flex-wrap gap-2">
+          {photos.map((photo, index) => (
+            <button
+              key={index}
+              type="button"
+              title="Make it the main photo"
+              onClick={() =>
+                setPhotos([photo, ...photos.filter((_, i) => i !== index)])
+              }
+            >
+              {/* The file of an address like /images/a.png is the site's:
+                  here only its name is known. */}
+              <img
+                src={photo.startsWith('/') ? undefined : photo}
+                alt={photo.split('/').pop()}
+                className="h-16 w-24 rounded border object-cover text-xs break-all"
+              />
+            </button>
+          ))}
+        </div>
+        <PhotoUpload
+          label="Upload photos"
+          multiple
+          onUploaded={(url) =>
+            setPhotos([...toLines(form.getValues('images')), url])
+          }
+        />
       </PropertyDialog>
     </FormProvider>
   );
