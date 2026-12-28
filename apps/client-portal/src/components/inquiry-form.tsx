@@ -14,6 +14,7 @@ const TEXTS = {
     open: 'Inquire Now',
     name: 'Your name',
     contact: 'Phone, email or messenger',
+    viewing: 'Day of a viewing (optional)',
     message: 'Message (optional)',
     send: 'Send',
     sending: 'Sending...',
@@ -29,6 +30,7 @@ const TEXTS = {
     open: 'Оставить заявку',
     name: 'Ваше имя',
     contact: 'Телефон, почта или мессенджер',
+    viewing: 'День показа (необязательно)',
     message: 'Сообщение (необязательно)',
     send: 'Отправить',
     sending: 'Отправляем...',
@@ -44,6 +46,7 @@ const TEXTS = {
     open: 'สอบถามเลย',
     name: 'ชื่อของคุณ',
     contact: 'โทรศัพท์ อีเมล หรือแอปแชต',
+    viewing: 'วันที่ต้องการเข้าชม (ไม่บังคับ)',
     message: 'ข้อความ (ไม่บังคับ)',
     send: 'ส่ง',
     sending: 'กำลังส่ง...',
@@ -81,8 +84,15 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
-    mutation.mutate({ ...fields, propertyId });
+    const { viewing, message, ...fields } = Object.fromEntries(
+      new FormData(event.currentTarget),
+    );
+    mutation.mutate({
+      ...fields,
+      // In English for the admin, as the admin panel is.
+      message: viewing ? `Viewing on ${viewing}. ${message}` : message,
+      propertyId,
+    });
   };
 
   return (
@@ -132,10 +142,20 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
                 />
               </label>
               <label className="block text-sm font-medium">
+                {t.viewing}
+                <input
+                  name="viewing"
+                  type="date"
+                  // Today where the visitor is: Swedish dates are 2027-01-31.
+                  min={new Date().toLocaleDateString('sv')}
+                  className={field}
+                />
+              </label>
+              <label className="block text-sm font-medium">
                 {t.message}
                 <textarea
                   name="message"
-                  maxLength={2000}
+                  maxLength={1900}
                   rows={3}
                   className={field}
                 />

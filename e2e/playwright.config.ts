@@ -12,6 +12,7 @@ const env = {
   DATABASE_URL,
   ADMIN_PASSWORD: 'browser-tests',
   REVALIDATE_SECRET: 'browser-tests',
+  CONTACT_WHATSAPP: '+66 00 000 0000',
 };
 
 // The built applications, as they go online. A server that already runs is not
