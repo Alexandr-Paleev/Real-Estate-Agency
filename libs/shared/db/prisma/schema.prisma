@@ -17,6 +17,13 @@ model Property {
   type      String   // could be Enum
   status    String   // could be Enum
   createdAt DateTime @default(now()) // the order of the list
+
+  // The facts: null where they are not filled in.
+  bedrooms  Int?
+  bathrooms Int?
+  area      Int?    // of the house or flat, in square metres
+  landArea  Int?    // in square metres
+  tenure    String? // FREEHOLD, LEASEHOLD
   
   agentId   String?
   agent     Agent?   @relation(fields: [agentId], references: [id])

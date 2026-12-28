@@ -15,6 +15,9 @@ const translated = (min: number, max: number) =>
     TH: z.string().trim().max(max, 'Too long').optional(),
   });
 
+const count = z.number().int().min(0).max(100).nullish();
+const squareMetres = z.number().int().min(1).max(10_000_000).nullish();
+
 const propertyFields = z.object({
   title: translated(3, 200),
   description: translated(1, 5000),
@@ -22,6 +25,11 @@ const propertyFields = z.object({
   price: z.number().positive(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
+  bedrooms: count,
+  bathrooms: count,
+  area: squareMetres,
+  landArea: squareMetres,
+  tenure: z.enum(['FREEHOLD', 'LEASEHOLD']).nullish(),
 });
 
 export type PropertyFields = z.infer<typeof propertyFields>;

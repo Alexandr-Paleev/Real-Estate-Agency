@@ -137,6 +137,11 @@ export class PropertiesService {
       price: Number(property.price),
       lat: property.lat,
       lng: property.lng,
+      bedrooms: property.bedrooms,
+      bathrooms: property.bathrooms,
+      area: property.area,
+      landArea: property.landArea,
+      tenure: property.tenure,
       images: property.images.map((image) => image.url),
     };
   }

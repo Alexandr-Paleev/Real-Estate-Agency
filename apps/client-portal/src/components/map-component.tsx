@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import Link from 'next/link';
 import { isSold, statusLabel } from '@/lib/labels';
+import type { Property } from '@/lib/property';
 
 // Fix Leaflet icons in Next.js
 const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
@@ -22,16 +23,6 @@ const customIcon = L.icon({
   popupAnchor: [1, -34],
   shadowSize: [41, 41],
 });
-
-interface Property {
-  id: string;
-  title: string;
-  price: number;
-  lat: number;
-  lng: number;
-  status: string;
-  slug: string;
-}
 
 interface MapComponentProps {
   properties: Property[];
