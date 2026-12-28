@@ -7,7 +7,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { inLang, statusLabel, typeLabel } from '@/lib/labels';
-import { alternates, pagePath } from '@/lib/addresses';
+import { chats } from '@/lib/contacts';
+import { alternates, pagePath, SITE_URL } from '@/lib/addresses';
 import { facts, formatPrice, type Property } from '@/lib/property';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
@@ -159,6 +160,21 @@ export default async function PropertyPage({
             )}
 
             <InquiryForm propertyId={property.id} lang={lang} />
+
+            <div className="mt-4 flex flex-wrap gap-3">
+              {chats(
+                `${property.title}\n${SITE_URL}${pagePath(lang, `/property/${slug}`)}`,
+              ).map(({ name, href }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                >
+                  {name}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </main>
