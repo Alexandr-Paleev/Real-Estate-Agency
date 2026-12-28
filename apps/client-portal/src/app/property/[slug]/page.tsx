@@ -3,6 +3,7 @@ import { InquiryForm } from '@/components/inquiry-form';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { statusLabel, typeLabel } from '@/lib/labels';
 
 interface Property {
   id: string;
@@ -79,13 +80,15 @@ export default async function PropertyPage({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="space-y-4">
             <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-2xl">
-              <img
-                src={
-                  property.images?.[0] || 'https://via.placeholder.com/800x600'
-                }
-                alt={property.title}
-                className="w-full h-full object-cover"
-              />
+              {property.images?.[0] ? (
+                <img
+                  src={property.images[0]}
+                  alt={property.title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-muted" />
+              )}
             </div>
             {property.images && property.images.length > 1 && (
               <div className="grid grid-cols-3 gap-4">
@@ -108,10 +111,10 @@ export default async function PropertyPage({
           <div className="flex flex-col justify-start">
             <div className="flex items-center gap-2 mb-4">
               <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-bold uppercase tracking-wider">
-                {property.type}
+                {typeLabel(property.type, lang)}
               </span>
               <span className="bg-muted px-3 py-1 rounded-full text-sm font-medium uppercase tracking-wider">
-                {property.status}
+                {statusLabel(property.status, lang)}
               </span>
             </div>
 

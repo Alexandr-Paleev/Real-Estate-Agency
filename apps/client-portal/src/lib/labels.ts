@@ -1,0 +1,24 @@
+type Texts = Record<'EN' | 'RU' | 'TH', string>;
+
+const TYPES: Record<string, Texts> = {
+  VILLA: { EN: 'Villa', RU: 'Вилла', TH: 'วิลล่า' },
+  CONDO: { EN: 'Condo', RU: 'Кондо', TH: 'คอนโด' },
+};
+
+const STATUSES: Record<string, Texts> = {
+  AVAILABLE: { EN: 'For sale', RU: 'В продаже', TH: 'ขาย' },
+  SOLD: { EN: 'Sold', RU: 'Продано', TH: 'ขายแล้ว' },
+};
+
+const inLang = (texts: Texts | undefined, lang: string) =>
+  texts?.[lang === 'RU' || lang === 'TH' ? lang : 'EN'];
+
+// A value without a text here is shown as it is stored.
+export const typeLabel = (type: string, lang: string) =>
+  inLang(TYPES[type], lang) ?? type;
+
+export const statusLabel = (status: string, lang: string) =>
+  inLang(STATUSES[status], lang) ?? status;
+
+export const isSold = (property: { status: string }) =>
+  property.status === 'SOLD';

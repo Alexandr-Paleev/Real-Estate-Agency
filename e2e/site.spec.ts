@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ context }) => {
   // The map's pictures come from another site. The tests do not need them.
-  await context.route('https://*.tile.openstreetmap.org/**', (route) =>
+  await context.route('https://tile.openstreetmap.org/**', (route) =>
     route.abort(),
   );
 });

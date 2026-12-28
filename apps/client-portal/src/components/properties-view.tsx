@@ -13,16 +13,18 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import MapWrapper from '@/components/map-wrapper';
+import { isSold, statusLabel, typeLabel } from '@/lib/labels';
 
 interface Property {
   id: string;
   title: string;
   description: string;
   price: number;
-  lat?: number;
-  lng?: number;
+  lat: number;
+  lng: number;
   images?: string[];
   type: string;
+  status: string;
   slug: string;
 }
 
@@ -33,24 +35,11 @@ interface PropertiesViewProps {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
-const VILLA_IMAGES = [
-  'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800',
-  'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800',
-  'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800',
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800',
-  'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800',
-  'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800',
-];
-
 const FILTER_LABELS = {
   ALL: { EN: 'All', RU: 'Все', TH: 'ทั้งหมด' },
   VILLA: { EN: 'Villa', RU: 'Виллы', TH: 'วิลล่า' },
   CONDO: { EN: 'Condo', RU: 'Кондо', TH: 'คอนโด' },
 };
-
-function getPropertyImage(index: number): string {
-  return VILLA_IMAGES[index % VILLA_IMAGES.length];
-}
 
 async function fetchProperties(lang: string): Promise<Property[]> {
   const res = await fetch(`${API_URL}/api/properties?lang=${lang}`);
@@ -67,13 +56,16 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
     queryKey: ['properties', lang],
     queryFn: () => fetchProperties(lang),
     initialData,
-    refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
 
   const filteredProperties = useMemo(() => {
-    if (filterType === 'ALL') return properties;
-    return properties.filter((p) => p.type === filterType);
+    const shown =
+      filterType === 'ALL'
+        ? properties
+        : properties.filter((p) => p.type === filterType);
+    // What is sold comes last.
+    return [...shown].sort((a, b) => Number(isSold(a)) - Number(isSold(b)));
   }, [properties, filterType]);
 
   const formatPrice = (price: number) => {
@@ -102,10 +94,10 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
         <div>
           <h2 className="text-2xl font-bold">
             {lang === 'RU'
-              ? 'Доступные объекты'
+              ? 'Объекты'
               : lang === 'TH'
-                ? 'อสังหาริมทรัพย์ที่ว่าง'
-                : 'Available Properties'}
+                ? 'อสังหาริมทรัพย์'
+                : 'Properties'}
           </h2>
           <p className="text-muted-foreground text-sm">
             {lang === 'RU'
@@ -144,24 +136,29 @@ export function PropertiesView({ initialData, lang }: PropertiesViewProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProperties.map((property: Property, index: number) => (
+          {filteredProperties.map((property) => (
             <Link
               key={property.id}
               href={`/property/${property.slug}?lang=${lang}`}
             >
               <Card className="overflow-hidden flex flex-col h-full transition-all hover:shadow-xl hover:-translate-y-1 cursor-pointer group">
                 <div className="aspect-video w-full overflow-hidden relative">
-                  <img
-                    src={
-                      property.images && property.images.length > 0
-                        ? property.images[0]
-                        : getPropertyImage(index)
-                    }
-                    alt={property.title}
-                    className="w-full h-full object-cover transition-transform group-hover:scale-110"
-                  />
+                  {property.images?.[0] ? (
+                    <img
+                      src={property.images[0]}
+                      alt={property.title}
+                      className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-muted" />
+                  )}
+                  {isSold(property) && (
+                    <div className="absolute top-2 left-2 bg-red-700 text-white px-2 py-1 rounded text-xs font-bold uppercase">
+                      {statusLabel(property.status, lang)}
+                    </div>
+                  )}
                   <div className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm px-2 py-1 rounded text-xs font-bold uppercase">
-                    {property.type}
+                    {typeLabel(property.type, lang)}
                   </div>
                 </div>
                 <CardHeader>
