@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Gallery } from '@/components/gallery';
+import { Photo } from '@/components/photo';
 import { InquiryForm } from '@/components/inquiry-form';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { statusLabel, typeLabel } from '@/lib/labels';
+import { inLang, statusLabel, typeLabel } from '@/lib/labels';
 import { alternates, pagePath } from '@/lib/addresses';
 import { facts, formatPrice, type Property } from '@/lib/property';
 
@@ -62,6 +63,11 @@ export default async function PropertyPage({
   const property = await getProperty(slug, lang);
 
   if (!property) notFound();
+
+  const planTitle = inLang(
+    { EN: 'Floor plan', RU: 'Планировка', TH: 'แปลนบ้าน' },
+    lang,
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -133,6 +139,24 @@ export default async function PropertyPage({
                 {property.description}
               </p>
             </div>
+
+            {property.plan && (
+              <div className="mb-12">
+                <h3 className="font-bold mb-4">{planTitle}</h3>
+                <a
+                  href={property.plan}
+                  target="_blank"
+                  className="relative block aspect-video border rounded-lg"
+                >
+                  <Photo
+                    src={property.plan}
+                    alt={planTitle}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="object-contain"
+                  />
+                </a>
+              </div>
+            )}
 
             <InquiryForm propertyId={property.id} lang={lang} />
           </div>

@@ -143,6 +143,7 @@ export class PropertiesService {
       area: property.area,
       landArea: property.landArea,
       tenure: property.tenure,
+      plan: property.plan,
       images: property.images.map((image) => image.url),
     };
   }

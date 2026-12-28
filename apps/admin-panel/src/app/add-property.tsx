@@ -5,6 +5,7 @@ import {
 } from '@real-estate-agency/db';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FormProvider, useForm } from 'react-hook-form';
+import { PhotoUpload } from './photo-upload';
 import { FieldError, INPUT, LABEL, PropertyDialog } from './property-dialog';
 import { getToken } from './session';
 
@@ -58,6 +59,10 @@ export function AddProperty({ onClose, onLogOut }: AddPropertyProps) {
           <input type="text" {...form.register('imageUrl')} className={INPUT} />
           <FieldError message={form.formState.errors.imageUrl?.message} />
         </label>
+        <PhotoUpload
+          label="Or upload the photo"
+          onUploaded={(url) => form.setValue('imageUrl', url)}
+        />
       </PropertyDialog>
     </FormProvider>
   );
