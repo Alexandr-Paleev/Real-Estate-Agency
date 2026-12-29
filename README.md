@@ -125,6 +125,12 @@ npm run db:seed
 npm run e2e
 ```
 
+After a merge, when Vercel is ready, and once a day the workflow `Live site` opens every page of the live site: Vercel can render a page differently than `next start` on GitHub. It only reads. The addresses are in `e2e/live.config.ts` and `e2e/live.check.ts`. By hand:
+
+```bash
+npx playwright test -c e2e/live.config.ts
+```
+
 ## ☁️ Deployment
 
 The three applications are three Vercel projects made from this repository. Each has its own `vercel.json`, and only `main` is deployed. The database is any PostgreSQL the API can reach; `vercel.json` puts the functions in Frankfurt (`fra1`), so keep the database near.

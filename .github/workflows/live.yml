@@ -1,0 +1,52 @@
+name: Live site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+# After merges in a row Vercel deploys the last one: only that one is checked.
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Pages of the live site
+    # Not in a fork: it has no such site.
+    if: github.repository == 'Alexandr-Paleev/Real-Estate-Agency'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Vercel marks the commit for each of the three projects, also for one
+      # that it skips because the commit does not touch it.
+      - name: Wait for Vercel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in $(seq 60); do
+            marks=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" \
+              --jq '[.statuses[] | select(.context | startswith("Vercel")) | .state] | join(" ")') || true
+            echo "$marks"
+            case $marks in
+              *failure* | *error*) echo 'Vercel did not deploy this commit'; exit 1 ;;
+              *pending*) ;;
+              *success*success*success*) exit 0 ;;
+            esac
+            sleep 15
+          done
+          echo 'Vercel is not ready after 15 minutes'
+          exit 1
+      - run: npx playwright test -c e2e/live.config.ts
