@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ListLink } from '@/components/list-link';
 import { Button } from '@/components/ui/button';
-import { pagePath } from '@/lib/addresses';
 
 export default function PropertyNotFound() {
   const lang = usePathname().slice(1, 3).toUpperCase();
@@ -17,7 +16,7 @@ export default function PropertyNotFound() {
             ? 'ไม่พบอสังหาริมทรัพย์'
             : 'Property Not Found'}
       </h1>
-      <Link href={pagePath(lang)}>
+      <ListLink lang={lang}>
         <Button>
           {lang === 'RU'
             ? 'Назад к списку'
@@ -25,7 +24,7 @@ export default function PropertyNotFound() {
               ? 'กลับไปที่รายการ'
               : 'Back to Listings'}
         </Button>
-      </Link>
+      </ListLink>
     </div>
   );
 }
