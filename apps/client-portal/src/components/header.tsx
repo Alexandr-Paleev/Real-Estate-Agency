@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { pagePath } from '@/lib/addresses';
+import { usePageParams } from '@/lib/page-params';
 
 interface HeaderProps {
   currentLang: string;
@@ -10,14 +11,12 @@ interface HeaderProps {
 
 export function Header({ currentLang }: HeaderProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const query = usePageParams().toString();
   const languages = ['EN', 'TH', 'RU'];
 
   // The same page with the same filters, in another language.
-  const inLanguage = (lang: string) => {
-    const query = searchParams.toString();
-    return pagePath(lang, pathname.slice(3)) + (query && `?${query}`);
-  };
+  const inLanguage = (lang: string) =>
+    pagePath(lang, pathname.slice(3)) + (query && `?${query}`);
 
   return (
     <header className="border-b bg-white sticky top-0 z-50">
