@@ -1,12 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
 import { Filters } from '@/components/filters';
 import { PropertyCard } from '@/components/property-card';
 import { WordSearch } from '@/components/word-search';
 import MapWrapper from '@/components/map-wrapper';
 import { select } from '@/lib/filters';
+import { usePageParams } from '@/lib/page-params';
 import { useSaved } from '@/lib/saved';
 import type { Property } from '@/lib/property';
 
@@ -31,7 +31,7 @@ export function PropertiesView({
   lang,
   hasWordSearch,
 }: PropertiesViewProps) {
-  const params = new URLSearchParams(useSearchParams() ?? '');
+  const params = usePageParams();
 
   const { data: properties = [], isRefetching } = useQuery({
     queryKey: ['properties', lang],
