@@ -13,10 +13,12 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 interface AddPropertyProps {
   onClose: () => void;
+  /** With false when the site did not take the change. */
+  onSaved: (refreshed: boolean) => void;
   onLogOut: (reason: string) => void;
 }
 
-export function AddProperty({ onClose, onLogOut }: AddPropertyProps) {
+export function AddProperty({ onClose, onSaved, onLogOut }: AddPropertyProps) {
   const queryClient = useQueryClient();
   const form = useForm<NewPropertyFormData>({
     resolver: zodResolver(newPropertySchema),
@@ -37,9 +39,11 @@ export function AddProperty({ onClose, onLogOut }: AddPropertyProps) {
         onLogOut('Your login has ended. Log in again: nothing was added.');
       }
       if (!res.ok) throw new Error('Failed to add the property');
+      return res.json();
     },
-    onSuccess: () => {
+    onSuccess: ({ refreshed }) => {
       queryClient.invalidateQueries({ queryKey: ['properties'] });
+      onSaved(refreshed);
       onClose();
     },
   });

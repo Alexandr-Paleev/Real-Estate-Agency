@@ -26,6 +26,7 @@ describe('the secret of the portal cache', () => {
     expect(init).toEqual({
       method: 'POST',
       headers: { Authorization: 'Bearer the-secret' },
+      signal: expect.any(AbortSignal),
     });
   });
 });

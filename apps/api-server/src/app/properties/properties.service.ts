@@ -101,8 +101,9 @@ export class PropertiesService {
       include: { translations: true, images: PHOTOS },
     });
 
-    await this.revalidate(['properties', `property-${property.slug}`]);
-    return this.mapProperty(property, 'EN');
+    const tags = ['properties', `property-${property.slug}`];
+    const refreshed = await this.revalidate(tags);
+    return { ...this.mapProperty(property, 'EN'), refreshed };
   }
 
   private async freeSlug(title: string) {
@@ -148,7 +149,10 @@ export class PropertiesService {
     };
   }
 
-  /** The slug stays: links to the page keep working. */
+  /**
+   * The slug stays: links to the page keep working. Says whether the site was
+   * refreshed.
+   */
   async replace(id: string, input: EditPropertyFormData) {
     const { title, description, images, ...rest } = input;
     const { slug } = await this.prisma.property.update({
@@ -165,7 +169,7 @@ export class PropertiesService {
         },
       },
     });
-    await this.revalidate(['properties', `property-${slug}`]);
+    return this.revalidate(['properties', `property-${slug}`]);
   }
 
   async exists(id: string) {
@@ -228,7 +232,7 @@ export class PropertiesService {
   /**
    * Deletes a property with all that belongs to it, or nothing: when it has
    * another number of inquiries than the admin agreed to, the answer is a 409
-   * with that number.
+   * with that number. Says whether the site was refreshed.
    */
   async remove(id: string, agreedInquiries: number) {
     const slug = await this.prisma.$transaction(async (tx) => {
@@ -250,29 +254,38 @@ export class PropertiesService {
       await tx.property.delete({ where: { id } });
       return property.slug;
     });
-    await this.revalidate(['properties', `property-${slug}`]);
+    return this.revalidate(['properties', `property-${slug}`]);
   }
 
-  private async revalidate(tags: string[]) {
+  /**
+   * Asks the site to drop its kept answers. False when it did not: the change
+   * is saved, but the site can show the old data for about an hour.
+   */
+  private async revalidate(tags: string[]): Promise<boolean> {
     const clientPortalUrl =
       process.env.CLIENT_PORTAL_URL || 'http://localhost:4200';
     const revalidateSecret = process.env.REVALIDATE_SECRET;
+    if (!revalidateSecret) return false;
 
-    if (revalidateSecret) {
-      for (const tag of tags) {
-        try {
-          const res = await fetch(
-            `${clientPortalUrl}/api/revalidate?tag=${tag}`,
-            {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${revalidateSecret}` },
-            },
-          );
-          if (!res.ok) throw new Error(`${tag}: ${res.status}`);
-        } catch (error) {
-          console.error('Failed to revalidate cache:', error);
-        }
+    // For all tags together: the admin waits for the answer.
+    const signal = AbortSignal.timeout(10_000);
+    let refreshed = true;
+    for (const tag of tags) {
+      try {
+        const res = await fetch(
+          `${clientPortalUrl}/api/revalidate?tag=${tag}`,
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${revalidateSecret}` },
+            signal,
+          },
+        );
+        if (!res.ok) throw new Error(`${tag}: ${res.status}`);
+      } catch (error) {
+        console.error('Failed to revalidate cache:', error);
+        refreshed = false;
       }
     }
+    return refreshed;
   }
 }

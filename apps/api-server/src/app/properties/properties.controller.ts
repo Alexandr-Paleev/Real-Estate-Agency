@@ -61,8 +61,10 @@ export class PropertiesController {
     if (!(await this.propertiesService.exists(id))) {
       throw new NotFoundException('Property not found');
     }
-    await this.propertiesService.replace(id, body);
-    return { ok: true };
+    return {
+      ok: true,
+      refreshed: await this.propertiesService.replace(id, body),
+    };
   }
 
   @Patch(':id')
@@ -86,7 +88,10 @@ export class PropertiesController {
     @Param('id') id: string,
     @Query('inquiries') inquiries?: string,
   ) {
-    await this.propertiesService.remove(id, Number(inquiries ?? 0));
-    return { ok: true };
+    const agreed = Number(inquiries ?? 0);
+    return {
+      ok: true,
+      refreshed: await this.propertiesService.remove(id, agreed),
+    };
   }
 }

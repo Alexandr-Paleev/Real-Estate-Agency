@@ -26,6 +26,8 @@ const formSchema = editPropertySchema.extend({
 interface EditPropertyProps {
   id: string;
   onClose: () => void;
+  /** With false when the site did not take the change. */
+  onSaved: (refreshed: boolean) => void;
   onLogOut: (reason: string) => void;
 }
 
@@ -70,6 +72,7 @@ function EditForm({
   id,
   property,
   onClose,
+  onSaved,
   onLogOut,
 }: EditPropertyProps & { property: EditPropertyFormData }) {
   const queryClient = useQueryClient();
@@ -100,9 +103,11 @@ function EditForm({
         onLogOut('Your login has ended. Log in again: the edit was not saved.');
       }
       if (!res.ok) throw new Error('Failed to save the property');
+      return res.json();
     },
-    onSuccess: () => {
+    onSuccess: ({ refreshed }) => {
       queryClient.invalidateQueries({ queryKey: ['properties'] });
+      onSaved(refreshed);
       onClose();
     },
   });
