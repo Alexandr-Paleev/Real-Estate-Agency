@@ -82,8 +82,10 @@ export function PropertiesView({
           </p>
         </div>
 
-        {hasWordSearch && <WordSearch lang={lang} />}
-        <Filters params={params} lang={lang} />
+        <div className="mb-8 rounded-2xl border bg-muted p-3 sm:p-4">
+          {hasWordSearch && <WordSearch lang={lang} />}
+          <Filters params={params} lang={lang} />
+        </div>
 
         {filteredProperties.length === 0 ? (
           <div className="text-center py-24 border-2 border-dashed rounded-xl text-muted-foreground">

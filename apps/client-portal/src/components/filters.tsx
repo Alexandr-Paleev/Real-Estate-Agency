@@ -1,8 +1,14 @@
 'use client';
 
+import { ChevronDown, Heart, MapPin, X } from 'lucide-react';
 import { FILTERS } from '@/lib/filters';
 import { inLang } from '@/lib/labels';
-import { Button } from './ui/button';
+
+const CELL =
+  'h-12 w-full rounded-lg border border-input bg-background text-sm transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const BUTTON =
+  'flex items-center justify-center gap-2 px-4 font-medium lg:w-auto';
+const CHOSEN = 'border-primary font-medium text-primary';
 
 interface FiltersProps {
   params: URLSearchParams;
@@ -33,14 +39,17 @@ export function Filters({ params, lang }: FiltersProps) {
     Number(value) ? Number(value).toLocaleString('en-US') : value;
 
   return (
-    <div className="mb-8 flex flex-wrap items-end gap-4">
+    // On a phone two in a row, on a wide screen all in one.
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex">
       {Object.entries(FILTERS).map(([name, { label, options }]) => (
-        <label key={name} className="text-sm text-muted-foreground">
-          {inLang(label, lang)}
+        <label key={name} className="relative min-w-0 lg:flex-1">
+          <span className="pointer-events-none absolute left-3.25 top-1 text-xs text-muted-foreground">
+            {inLang(label, lang)}
+          </span>
           <select
             value={params.get(name) ?? ''}
             onChange={(event) => change(name, event.target.value)}
-            className="mt-1 block h-10 rounded-md border border-input bg-background px-3 text-foreground"
+            className={`${CELL} cursor-pointer appearance-none truncate pl-3 pr-8 pt-4 ${params.get(name) ? CHOSEN : ''}`}
           >
             {options.map(([value, text]) => (
               <option key={value} value={value}>
@@ -55,26 +64,31 @@ export function Filters({ params, lang }: FiltersProps) {
                 </option>
               )}
           </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-4 h-4 w-4 text-muted-foreground" />
         </label>
       ))}
-      <Button
-        variant="outline"
+      <button
         aria-pressed={params.has('saved')}
-        className="aria-pressed:border-primary aria-pressed:text-primary"
+        className={`${CELL} ${BUTTON} ${params.has('saved') ? CHOSEN : ''}`}
         onClick={() => change('saved', params.has('saved') ? '' : '1')}
       >
-        ♥ {inLang({ EN: 'Saved', RU: 'Сохранённые', TH: 'ที่บันทึกไว้' }, lang)}
-      </Button>
+        <Heart
+          className={`h-4 w-4 ${params.has('saved') ? 'fill-current' : ''}`}
+        />
+        {inLang({ EN: 'Saved', RU: 'Сохранённые', TH: 'ที่บันทึกไว้' }, lang)}
+      </button>
       {params.size > 0 && (
-        <Button
-          variant="outline"
+        <button
+          className={`${CELL} ${BUTTON}`}
           onClick={() => setFilters(new URLSearchParams())}
         >
+          <X className="h-4 w-4" />
           {inLang({ EN: 'Reset', RU: 'Сбросить', TH: 'ล้างตัวกรอง' }, lang)}
-        </Button>
+        </button>
       )}
       {/* On a wide screen the map is above the filters. */}
-      <a href="#map" className="py-2 text-sm underline md:hidden">
+      <a href="#map" className={`${CELL} ${BUTTON} odd:col-span-2 md:hidden`}>
+        <MapPin className="h-4 w-4" />
         {inLang({ EN: 'On the map', RU: 'На карте', TH: 'บนแผนที่' }, lang)}
       </a>
     </div>
