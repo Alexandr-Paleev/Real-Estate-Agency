@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Gallery } from '@/components/gallery';
+import { ListLink } from '@/components/list-link';
 import { Photo } from '@/components/photo';
 import { InquiryForm } from '@/components/inquiry-form';
 import { PropertyCard } from '@/components/property-card';
 import { SaveButton } from '@/components/save-button';
 import { ShareButton } from '@/components/share-button';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { inLang, statusLabel, typeLabel } from '@/lib/labels';
@@ -16,20 +16,22 @@ import {
   facts,
   formatPrice,
   getProperties,
+  kept,
   similar,
   type Property,
 } from '@/lib/property';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
-async function getProperty(
+async function askApi(
   slug: string,
   lang: string,
+  options: RequestInit,
 ): Promise<Property | null> {
-  const res = await fetch(`${API_URL}/api/properties/${slug}?lang=${lang}`, {
-    cache: 'force-cache',
-    next: { tags: [`property-${slug}`] },
-  });
+  const res = await fetch(
+    `${API_URL}/api/properties/${slug}?lang=${lang}`,
+    options,
+  );
 
   if (res.status === 404) return null;
   // A failing API does not mean the property is gone: no 404 for that.
@@ -38,6 +40,15 @@ async function getProperty(
   // An empty body means there is no such property either.
   const body = await res.text();
   return body ? JSON.parse(body) : null;
+}
+
+async function getProperty(slug: string, lang: string) {
+  const property = await askApi(slug, lang, kept(`property-${slug}`));
+  // Next.js never puts a 404 in place of a kept answer. A property that the
+  // list lacks is deleted or too new for the kept list: the API knows which.
+  const all = property && (await getProperties(lang).catch(() => null));
+  if (!all || all.some((other) => other.slug === slug)) return property;
+  return askApi(slug, lang, { cache: 'no-store' }).catch(() => property);
 }
 
 interface PageProps {
@@ -82,7 +93,9 @@ export default async function PropertyPage({
 
   if (!property) notFound();
 
-  const others = similar(property, await getProperties(lang));
+  // The page is about this property: without the list it does without others.
+  const all = await getProperties(lang).catch(() => []);
+  const others = similar(property, all);
   const planTitle = inLang(
     { EN: 'Floor plan', RU: 'Планировка', TH: 'แปลนบ้าน' },
     lang,
@@ -94,7 +107,7 @@ export default async function PropertyPage({
 
       <main className="container mx-auto px-4 py-8">
         <div className="mb-6">
-          <Link href={pagePath(lang)}>
+          <ListLink lang={lang}>
             <Button variant="outline" size="sm">
               ←{' '}
               {lang === 'RU'
@@ -103,7 +116,7 @@ export default async function PropertyPage({
                   ? 'กลับไปที่รายการ'
                   : 'Back to Listings'}
             </Button>
-          </Link>
+          </ListLink>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

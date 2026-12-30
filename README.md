@@ -135,7 +135,7 @@ The three applications are three Vercel projects made from this repository. Each
 | Client portal  | `apps/client-portal` | `NEXT_PUBLIC_API_URL`, `REVALIDATE_SECRET` (the API's); for chat buttons `CONTACT_WHATSAPP`, `CONTACT_TELEGRAM`, `CONTACT_LINE`; for the search in words `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`             |
 | Admin panel    | `apps/admin-panel`   | `VITE_API_URL`                                                                                                                                                                                                       |
 
-1. Run step 5 of the installation with the online database's address in `DATABASE_URL`. Do it before anyone opens the site: an empty list stays in the site's cache.
+1. Run step 5 of the installation with the online database's address in `DATABASE_URL`. Do it before anyone opens the site: an empty list may stay in the site's cache for an hour.
 2. Deploy the API, then the other two with its address.
 3. Give the API the addresses of the other two and deploy it again. Write addresses with `https://` and without a slash at the end.
 

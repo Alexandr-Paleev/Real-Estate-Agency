@@ -261,10 +261,14 @@ export class PropertiesService {
     if (revalidateSecret) {
       for (const tag of tags) {
         try {
-          await fetch(`${clientPortalUrl}/api/revalidate?tag=${tag}`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${revalidateSecret}` },
-          });
+          const res = await fetch(
+            `${clientPortalUrl}/api/revalidate?tag=${tag}`,
+            {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${revalidateSecret}` },
+            },
+          );
+          if (!res.ok) throw new Error(`${tag}: ${res.status}`);
         } catch (error) {
           console.error('Failed to revalidate cache:', error);
         }

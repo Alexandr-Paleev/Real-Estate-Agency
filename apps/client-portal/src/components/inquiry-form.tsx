@@ -182,7 +182,10 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => {
+                    if (mutation.isError) mutation.reset();
+                    setIsOpen(false);
+                  }}
                 >
                   {t.cancel}
                 </Button>

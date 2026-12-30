@@ -28,6 +28,10 @@ export function Filters({ params, lang }: FiltersProps) {
     setFilters(next);
   };
 
+  // A number like the others in the list, anything else as it is.
+  const format = (value: string) =>
+    Number(value) ? Number(value).toLocaleString('en-US') : value;
+
   return (
     <div className="mb-8 flex flex-wrap items-end gap-4">
       {Object.entries(FILTERS).map(([name, { label, options }]) => (
@@ -43,11 +47,11 @@ export function Filters({ params, lang }: FiltersProps) {
                 {inLang(text, lang)}
               </option>
             ))}
-            {/* From an address or a search in words: any number may come. */}
+            {/* From an address or a search in words: anything may come. */}
             {params.has(name) &&
               !options.some(([value]) => value === params.get(name)) && (
                 <option value={params.get(name) ?? ''}>
-                  {Number(params.get(name)).toLocaleString('en-US')}
+                  {format(params.get(name) ?? '')}
                 </option>
               )}
           </select>

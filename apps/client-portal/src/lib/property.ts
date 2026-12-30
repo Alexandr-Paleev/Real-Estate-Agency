@@ -23,22 +23,22 @@ export interface Property {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
+/**
+ * How the site keeps the API's answers. An edit makes the API clear its tag. If
+ * that fails, a visit after an hour still gets the old answer, the next the new.
+ */
+export const kept = (tag: string) => ({
+  next: { tags: [tag], revalidate: 3600 },
+});
+
+/** Throws when the API fails: an empty list would say that nothing is for sale. */
 export async function getProperties(lang: string): Promise<Property[]> {
-  try {
-    const res = await fetch(`${API_URL}/api/properties?lang=${lang}`, {
-      cache: 'force-cache',
-      next: { tags: ['properties'] },
-    });
-
-    if (!res.ok) {
-      throw new Error('Failed to fetch properties');
-    }
-
-    return await res.json();
-  } catch (error) {
-    console.error('Error fetching properties:', error);
-    return [];
-  }
+  const res = await fetch(
+    `${API_URL}/api/properties?lang=${lang}`,
+    kept('properties'),
+  );
+  if (!res.ok) throw new Error(`Failed to fetch properties: ${res.status}`);
+  return res.json();
 }
 
 export const formatPrice = (price: number, lang: string) =>
