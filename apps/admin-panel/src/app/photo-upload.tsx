@@ -45,6 +45,7 @@ interface PhotoUploadProps {
 
 export function PhotoUpload(props: PhotoUploadProps) {
   const mutation = useMutation({
+    mutationKey: ['photo'], // The dialog's button waits for it.
     mutationFn: async (files: File[]) => {
       for (const file of files) {
         const res = await fetch(`${API_URL}/api/photos`, {
@@ -54,6 +55,8 @@ export function PhotoUpload(props: PhotoUploadProps) {
             Authorization: `Bearer ${getToken()}`,
           },
           body: await toSmallJpeg(file),
+          // Without an answer the dialog's button must not wait for ever.
+          signal: AbortSignal.timeout(60_000),
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.message);

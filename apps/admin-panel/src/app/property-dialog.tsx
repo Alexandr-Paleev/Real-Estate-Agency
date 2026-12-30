@@ -1,5 +1,6 @@
 import type { PropertyFields } from '@real-estate-agency/db';
-import type { ReactNode } from 'react';
+import { useIsMutating } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { PhotoUpload } from './photo-upload';
 
@@ -33,6 +34,14 @@ export function PropertyDialog(props: PropertyDialogProps) {
     setValue,
     formState: { errors },
   } = useFormContext<PropertyFields>();
+  const [openedAt] = useState(Date.now);
+  // Saved now, the property would stay without the photos on their way. Those
+  // of a window closed before do not count.
+  const isUploading =
+    useIsMutating({
+      mutationKey: ['photo'],
+      predicate: ({ state }) => state.submittedAt >= openedAt,
+    }) > 0;
 
   const number = (label: string, name: 'price' | 'lat' | 'lng') => (
     <label className={LABEL}>
@@ -173,10 +182,14 @@ export function PropertyDialog(props: PropertyDialogProps) {
             </button>
             <button
               type="submit"
-              disabled={props.isPending}
+              disabled={props.isPending || isUploading}
               className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
             >
-              {props.isPending ? 'Saving...' : props.submitLabel}
+              {props.isPending
+                ? 'Saving...'
+                : isUploading
+                  ? 'Uploading...'
+                  : props.submitLabel}
             </button>
           </div>
         </form>
