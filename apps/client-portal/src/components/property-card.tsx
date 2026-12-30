@@ -16,9 +16,11 @@ import { facts, formatPrice, type Property } from '@/lib/property';
 interface PropertyCardProps {
   property: Property;
   lang: string;
+  /** For the first one of a list: its photo is preloaded, not lazy. */
+  priority?: boolean;
 }
 
-export function PropertyCard({ property, lang }: PropertyCardProps) {
+export function PropertyCard({ property, lang, priority }: PropertyCardProps) {
   return (
     <div className="relative">
       <Link href={pagePath(lang, `/property/${property.slug}`)}>
@@ -29,6 +31,7 @@ export function PropertyCard({ property, lang }: PropertyCardProps) {
                 src={property.images[0]}
                 alt={property.title}
                 sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                priority={priority}
                 className="object-cover transition-transform group-hover:scale-110"
               />
             ) : (

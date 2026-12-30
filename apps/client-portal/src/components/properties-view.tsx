@@ -61,43 +61,51 @@ export function PropertiesView({
         </div>
       )}
 
-      <MapWrapper properties={filteredProperties} lang={lang} />
+      {/* On a phone the homes come first, the map after them. */}
+      <div className="flex flex-col md:block">
+        <MapWrapper properties={filteredProperties} lang={lang} />
 
-      <div className="my-8">
-        <h2 className="text-2xl font-bold">
-          {lang === 'RU'
-            ? 'Объекты'
-            : lang === 'TH'
-              ? 'อสังหาริมทรัพย์'
-              : 'Properties'}
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          {lang === 'RU'
-            ? `Найдено объектов: ${filteredProperties.length}`
-            : lang === 'TH'
-              ? `พบ ${filteredProperties.length} รายการ`
-              : `${filteredProperties.length} properties found`}
-        </p>
+        <div className="mb-8 md:mt-8">
+          <h2 className="text-2xl font-bold">
+            {lang === 'RU'
+              ? 'Объекты'
+              : lang === 'TH'
+                ? 'อสังหาริมทรัพย์'
+                : 'Properties'}
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            {lang === 'RU'
+              ? `Найдено объектов: ${filteredProperties.length}`
+              : lang === 'TH'
+                ? `พบ ${filteredProperties.length} รายการ`
+                : `${filteredProperties.length} properties found`}
+          </p>
+        </div>
+
+        {hasWordSearch && <WordSearch lang={lang} />}
+        <Filters params={params} lang={lang} />
+
+        {filteredProperties.length === 0 ? (
+          <div className="text-center py-24 border-2 border-dashed rounded-xl text-muted-foreground">
+            {lang === 'RU'
+              ? 'Нет объектов по вашему запросу'
+              : lang === 'TH'
+                ? 'ไม่พบอสังหาริมทรัพย์ตามตัวกรองนี้'
+                : 'No properties found for this filter'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredProperties.map((property, index) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                lang={lang}
+                priority={index === 0}
+              />
+            ))}
+          </div>
+        )}
       </div>
-
-      {hasWordSearch && <WordSearch lang={lang} />}
-      <Filters params={params} lang={lang} />
-
-      {filteredProperties.length === 0 ? (
-        <div className="text-center py-24 border-2 border-dashed rounded-xl text-muted-foreground">
-          {lang === 'RU'
-            ? 'Нет объектов по вашему запросу'
-            : lang === 'TH'
-              ? 'ไม่พบอสังหาริมทรัพย์ตามตัวกรองนี้'
-              : 'No properties found for this filter'}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} lang={lang} />
-          ))}
-        </div>
-      )}
     </>
   );
 }
