@@ -29,7 +29,7 @@ The project is built as a **Modern Monorepo**, ensuring code sharing and managed
 
 ## 🛠 Tech Stack
 
-- **Frontend**: Next.js 15, Vite, React 19, Tailwind CSS 4, TanStack Query, Leaflet.
+- **Frontend**: Next.js 16, Vite, React 19, Tailwind CSS 4, TanStack Query, Leaflet.
 - **Backend**: NestJS, Prisma ORM, PostgreSQL, Zod.
 - **Tooling**: TypeScript, Vitest, ESLint, Prettier, GitHub Actions, CodeQL.
 - **Hosting**: Vercel, Neon.

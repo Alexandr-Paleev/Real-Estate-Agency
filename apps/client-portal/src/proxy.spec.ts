@@ -1,11 +1,11 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { config, middleware } from './middleware';
+import { config, proxy } from './proxy';
 
 const site = 'https://example.com';
-const open = (path: string) => middleware(new NextRequest(site + path)).headers;
+const open = (path: string) => proxy(new NextRequest(site + path)).headers;
 
-describe('middleware', () => {
+describe('proxy', () => {
   it.each([
     ['/', '/en'],
     ['/?lang=RU', '/ru'],

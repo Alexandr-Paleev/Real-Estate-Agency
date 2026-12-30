@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * lang=RU. An address without a language, or an old one with ?lang=RU, is sent
  * to the one that has it.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const [, lang, path] = /^\/(en|ru|th)(\/.*)?$/.exec(url.pathname) ?? [];
 
