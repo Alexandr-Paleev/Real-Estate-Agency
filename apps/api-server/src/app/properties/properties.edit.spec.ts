@@ -53,7 +53,10 @@ describe('editing a whole property', () => {
 
   beforeEach(() => {
     vi.stubEnv('REVALIDATE_SECRET', 'test');
-    vi.stubGlobal('fetch', fetchMock.mockReset().mockResolvedValue({}));
+    vi.stubGlobal(
+      'fetch',
+      fetchMock.mockReset().mockResolvedValue({ ok: true }),
+    );
   });
 
   afterEach(() => {
@@ -91,6 +94,7 @@ describe('editing a whole property', () => {
     const { controller, update } = setup(stored);
     await expect(controller.replace('p1', input)).resolves.toEqual({
       ok: true,
+      refreshed: true,
     });
 
     expect(update).toHaveBeenCalledTimes(1);

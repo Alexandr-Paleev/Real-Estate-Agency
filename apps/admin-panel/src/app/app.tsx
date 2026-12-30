@@ -80,6 +80,8 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
   const [editedId, setEditedId] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<Property | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  // Of the last change.
+  const [refreshed, setRefreshed] = useState(true);
 
   const {
     data: properties,
@@ -131,6 +133,16 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
       </header>
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
+          {/* Not falsy: an API older than this panel does not say it. */}
+          {refreshed === false && (
+            <p
+              role="alert"
+              className="mb-4 rounded-md bg-amber-100 p-4 text-sm text-amber-900"
+            >
+              Saved. The site did not refresh: it can show the old data for
+              about an hour.
+            </p>
+          )}
           <div className="bg-white shadow overflow-x-auto sm:rounded-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -191,13 +203,18 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
       </main>
 
       {isAdding && (
-        <AddProperty onClose={() => setIsAdding(false)} onLogOut={onLogOut} />
+        <AddProperty
+          onClose={() => setIsAdding(false)}
+          onSaved={setRefreshed}
+          onLogOut={onLogOut}
+        />
       )}
 
       {editedId && (
         <EditProperty
           id={editedId}
           onClose={() => setEditedId(null)}
+          onSaved={setRefreshed}
           onLogOut={onLogOut}
         />
       )}
@@ -207,6 +224,7 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
           heading="Delete the property?"
           path={`properties/${deleted.id}`}
           onClose={() => setDeleted(null)}
+          onDeleted={setRefreshed}
           onLogOut={onLogOut}
         >
           {deleted.title}, with its texts and the list of its photos. Its page

@@ -27,7 +27,10 @@ describe('deleting a property', () => {
 
   beforeEach(() => {
     vi.stubEnv('REVALIDATE_SECRET', 'test');
-    vi.stubGlobal('fetch', fetchMock.mockReset().mockResolvedValue({}));
+    vi.stubGlobal(
+      'fetch',
+      fetchMock.mockReset().mockResolvedValue({ ok: true }),
+    );
   });
 
   afterEach(() => {
@@ -43,7 +46,10 @@ describe('deleting a property', () => {
 
   it('deletes it with its texts and photos, and refreshes the site', async () => {
     const { controller, tx } = setup();
-    await expect(controller.remove('p1')).resolves.toEqual({ ok: true });
+    await expect(controller.remove('p1')).resolves.toEqual({
+      ok: true,
+      refreshed: true,
+    });
     expect(tx.translation.deleteMany).toHaveBeenCalledWith({
       where: { entityId: 'p1' },
     });
@@ -71,7 +77,10 @@ describe('deleting a property', () => {
 
   it('deletes it with the inquiries the admin agreed to', async () => {
     const { controller, tx } = setup({ inquiries: 2 });
-    await expect(controller.remove('p1', '2')).resolves.toEqual({ ok: true });
+    await expect(controller.remove('p1', '2')).resolves.toEqual({
+      ok: true,
+      refreshed: true,
+    });
     expect(tx.inquiry.deleteMany).toHaveBeenCalledWith({
       where: { propertyId: 'p1' },
     });

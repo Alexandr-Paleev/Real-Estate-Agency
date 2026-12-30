@@ -9,6 +9,8 @@ interface DeleteDialogProps {
   /** What to delete, after /api/. */
   path: string;
   onClose: () => void;
+  /** With false when the site did not take the change. */
+  onDeleted?: (refreshed: boolean) => void;
   onLogOut: (reason: string) => void;
   children: ReactNode;
 }
@@ -36,7 +38,9 @@ export function DeleteDialog(props: DeleteDialogProps) {
       }
       if (res.status === 409) return (await res.json()).inquiries;
       // 404: it is gone already, from another window.
-      if (!res.ok && res.status !== 404) throw new Error('Failed to delete');
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('Failed to delete');
+      props.onDeleted?.((await res.json()).refreshed);
       return null;
     },
     onSuccess: async (inquiries) => {
