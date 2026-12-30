@@ -49,18 +49,18 @@ export function WordSearch({ lang }: { lang: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 max-w-2xl">
+    <form onSubmit={handleSubmit} className="mb-4">
       <label className="text-sm text-muted-foreground">
         {t.label}
-        <span className="mt-1 flex gap-3">
+        <span className="mt-1 flex gap-2">
           <input
             name="words"
             required
             maxLength={200}
             placeholder={t.example}
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-foreground"
+            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" disabled={mutation.isPending} className="h-11">
             {t.find}
           </Button>
         </span>
