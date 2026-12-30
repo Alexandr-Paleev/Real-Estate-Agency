@@ -2,6 +2,7 @@ import type { PropertyFields } from '@real-estate-agency/db';
 import { useIsMutating } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
+import { Modal } from './modal';
 import { PhotoUpload } from './photo-upload';
 
 export const INPUT =
@@ -32,7 +33,7 @@ export function PropertyDialog(props: PropertyDialogProps) {
   const {
     register,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useFormContext<PropertyFields>();
   const [openedAt] = useState(Date.now);
   // Saved now, the property would stay without the photos on their way. Those
@@ -74,13 +75,19 @@ export function PropertyDialog(props: PropertyDialogProps) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="property-dialog"
-        className="bg-white rounded-lg shadow-xl max-w-2xl mx-auto my-8 p-6"
-      >
+    <Modal
+      role="dialog"
+      aria-labelledby="property-dialog"
+      onEscape={() => {
+        if (props.isPending) return; // it is being saved already
+        const isSafe = !isDirty && !isUploading;
+        if (isSafe || confirm('Close without saving the changes?')) {
+          props.onClose();
+        }
+      }}
+      className="overflow-y-auto"
+    >
+      <div className="bg-white rounded-lg shadow-xl max-w-2xl mx-auto my-8 p-6">
         <h3
           id="property-dialog"
           className="text-xl font-bold text-gray-900 mb-1"
@@ -163,7 +170,7 @@ export function PropertyDialog(props: PropertyDialogProps) {
           </label>
           <PhotoUpload
             label="Or upload the floor plan"
-            onUploaded={(url) => setValue('plan', url)}
+            onUploaded={(url) => setValue('plan', url, { shouldDirty: true })}
           />
 
           {props.error && (
@@ -194,7 +201,7 @@ export function PropertyDialog(props: PropertyDialogProps) {
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }
 

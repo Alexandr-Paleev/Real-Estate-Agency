@@ -6,6 +6,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormProvider, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { Modal } from './modal';
 import { PhotoUpload } from './photo-upload';
 import { FieldError, INPUT, LABEL, PropertyDialog } from './property-dialog';
 import { getToken } from './session';
@@ -51,7 +52,11 @@ export function EditProperty(props: EditPropertyProps) {
 
   if (data) return <EditForm {...props} property={data} />;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <Modal
+      aria-label="Edit Property"
+      onEscape={onClose}
+      className="flex items-center justify-center"
+    >
       <div className="bg-white rounded-lg shadow-xl p-6 flex items-center gap-4">
         {error ? (
           <p role="alert" className="text-red-600">
@@ -64,7 +69,7 @@ export function EditProperty(props: EditPropertyProps) {
           Close
         </button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -87,7 +92,7 @@ function EditForm({
 
   const photos = toLines(form.watch('images'));
   const setPhotos = (lines: string[]) =>
-    form.setValue('images', lines.join('\n'));
+    form.setValue('images', lines.join('\n'), { shouldDirty: true });
 
   const mutation = useMutation({
     mutationFn: async (data: EditPropertyFormData) => {
