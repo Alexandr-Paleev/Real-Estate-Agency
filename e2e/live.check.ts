@@ -22,6 +22,16 @@ test('every page of the site works', async ({ context, request }) => {
     (route) => route.abort(),
   );
 
+  // The counter of visits is the only script outside /_next/, at an address that
+  // each build makes anew. This check is not a visitor.
+  await context.route('**/*', (route) => {
+    const request = route.request();
+    const isCounter =
+      request.resourceType() === 'script' &&
+      !new URL(request.url()).pathname.startsWith('/_next/');
+    return isCounter ? route.abort() : route.fallback();
+  });
+
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const listed = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(
     ([, address]) => new URL(address).pathname,

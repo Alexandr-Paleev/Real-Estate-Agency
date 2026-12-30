@@ -1,4 +1,5 @@
 import './global.css';
+import { Analytics } from '@vercel/analytics/next';
 import { headers } from 'next/headers';
 import { Footer } from '@/components/footer';
 import { Providers } from '@/components/providers';
@@ -20,6 +21,8 @@ export default async function RootLayout({
       <body>
         <Providers>{children}</Providers>
         <Footer lang={lang.toUpperCase()} />
+        {/* Its script is there only on Vercel. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );
