@@ -50,6 +50,7 @@ Thumbs.db
 
 # Next.js
 .next
+next-env.d.ts
 out
 
 vite.config.*.timestamp*
