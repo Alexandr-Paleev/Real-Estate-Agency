@@ -10,6 +10,9 @@ export function proxy(request: NextRequest) {
   const [, lang, path] = /^\/(en|ru|th)(\/.*)?$/.exec(url.pathname) ?? [];
 
   if (!lang) {
+    // Not a page: Vercel's counter sends a visit, to an address new in each build.
+    if (request.method === 'POST') return NextResponse.next();
+
     const old = url.searchParams.get('lang')?.toLowerCase() ?? '';
     url.searchParams.delete('lang');
     const page = url.pathname === '/' ? '' : url.pathname;

@@ -12,6 +12,7 @@
     "node": "22.x"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "next": "^16.5.3"
   }
 }

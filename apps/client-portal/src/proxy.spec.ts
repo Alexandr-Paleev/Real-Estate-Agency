@@ -26,6 +26,16 @@ describe('proxy', () => {
     expect(open(from).get('x-middleware-rewrite')).toBe(site + to);
   });
 
+  it.each(['/_vercel/insights/view', '/0a1b2c/view'])(
+    'lets the counter of visits send to %s',
+    (path) => {
+      const visit = new NextRequest(site + path, { method: 'POST' });
+      const { headers } = proxy(visit);
+      expect(headers.get('location')).toBeNull();
+      expect(headers.get('x-middleware-next')).toBe('1');
+    },
+  );
+
   it('leaves the API and files alone', () => {
     const matcher = new RegExp(`^${config.matcher}$`);
     for (const path of ['/api/revalidate', '/_next/a', '/images/a.png']) {

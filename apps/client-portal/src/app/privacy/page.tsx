@@ -9,6 +9,7 @@ const TEXTS = {
     'An inquiry is stored until the owner deletes it. To get a copy, correct or delete yours earlier, send another inquiry with the same contact and say so.',
     'The network (IP) address of your device is seen by everything this site loads from: the site itself, its API, which counts inquiries by it, the sites where the photos of properties are, OpenStreetMap and unpkg for the map.',
     'If you search in your own words, they go to Cloudflare, whose AI model turns them into filters. This site does not store them.',
+    'Vercel Web Analytics counts the visits. It may store the time, the page with its filters, the site you came from, your country, region and city, your system and browser with their versions and the type of device. It uses no third-party cookies, tells visitors apart by a hash made from the request and discards the session after 24 hours.',
   ],
   RU: [
     'Ваши персональные данные',
@@ -17,6 +18,7 @@ const TEXTS = {
     'Заявка хранится, пока владелец её не удалит. Чтобы получить копию, исправить или удалить свою раньше, отправьте ещё одну заявку с тем же контактом и напишите об этом.',
     'Сетевой адрес (IP) вашего устройства видят все, откуда загружается сайт: сам сайт, его API, который считает по нему заявки, сайты, где лежат фотографии объектов, а также OpenStreetMap и unpkg - для карты.',
     'Если вы ищете своими словами, они уходят в Cloudflare: его модель ИИ превращает их в фильтры. Этот сайт их не хранит.',
+    'Посещения считает Vercel Web Analytics. Он может сохранять время, страницу с её фильтрами, сайт, с которого вы пришли, страну, регион и город, систему и браузер с их версиями и тип устройства. Он не использует сторонние cookie, отличает посетителей по хешу запроса и удаляет сеанс через 24 часа.',
   ],
   TH: [
     'ข้อมูลส่วนบุคคลของคุณ',
@@ -25,6 +27,7 @@ const TEXTS = {
     'ข้อสอบถามถูกจัดเก็บจนกว่าเจ้าของจะลบ หากต้องการสำเนา แก้ไข หรือลบก่อนหน้านั้น กรุณาส่งข้อสอบถามอีกครั้งด้วยช่องทางติดต่อเดิมและแจ้งความต้องการ',
     'ที่อยู่เครือข่าย (IP) ของอุปกรณ์ของคุณถูกเห็นโดยทุกแหล่งที่เว็บไซต์โหลดข้อมูล ได้แก่ ตัวเว็บไซต์ API ของเว็บไซต์ซึ่งใช้นับจำนวนการสอบถาม เว็บไซต์ที่เก็บภาพถ่ายอสังหาริมทรัพย์ และ OpenStreetMap กับ unpkg สำหรับแผนที่',
     'หากคุณค้นหาด้วยคำพูดของคุณเอง ข้อความจะถูกส่งไปยัง Cloudflare ซึ่งโมเดล AI จะแปลงเป็นตัวกรอง เว็บไซต์นี้ไม่จัดเก็บข้อความนั้น',
+    'Vercel Web Analytics นับการเข้าชม โดยอาจจัดเก็บเวลา หน้าพร้อมตัวกรอง เว็บไซต์ที่คุณมาจาก ประเทศ ภูมิภาคและเมือง ระบบและเบราว์เซอร์พร้อมเวอร์ชัน และประเภทของอุปกรณ์ ไม่ใช้คุกกี้ของบุคคลที่สาม แยกผู้เข้าชมด้วยแฮชที่สร้างจากคำขอ และลบเซสชันหลังจาก 24 ชั่วโมง',
   ],
 };
 
