@@ -65,7 +65,9 @@ export function AddProperty({ onClose, onSaved, onLogOut }: AddPropertyProps) {
         </label>
         <PhotoUpload
           label="Or upload the photo"
-          onUploaded={(url) => form.setValue('imageUrl', url)}
+          onUploaded={(url) =>
+            form.setValue('imageUrl', url, { shouldDirty: true })
+          }
         />
       </PropertyDialog>
     </FormProvider>

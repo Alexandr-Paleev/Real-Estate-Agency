@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { Modal } from './modal';
 import { getToken } from './session';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -55,14 +56,14 @@ export function DeleteDialog(props: DeleteDialogProps) {
   const inquiries = mutation.data ?? 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="delete-heading"
-        aria-describedby="delete-text"
-        className="bg-white rounded-lg shadow-xl w-full max-w-md p-6"
-      >
+    <Modal
+      role="alertdialog"
+      aria-labelledby="delete-heading"
+      aria-describedby="delete-text"
+      onEscape={props.onClose}
+      className="flex items-center justify-center p-4"
+    >
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
         <h3 id="delete-heading" className="text-xl font-bold text-gray-900">
           {props.heading}
         </h3>
@@ -88,7 +89,6 @@ export function DeleteDialog(props: DeleteDialogProps) {
         )}
         <div className="flex justify-end gap-3 pt-6">
           <button
-            autoFocus
             onClick={props.onClose}
             className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
           >
@@ -103,6 +103,6 @@ export function DeleteDialog(props: DeleteDialogProps) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
