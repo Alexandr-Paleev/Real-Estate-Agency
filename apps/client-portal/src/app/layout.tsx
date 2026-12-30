@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { Footer } from '@/components/footer';
 import { Providers } from '@/components/providers';
 import { SITE_URL } from '@/lib/addresses';
+import { getBahtPerDollar } from '@/lib/dollars';
 
 export const metadata = {
   title: 'Phuket Estate',
@@ -18,7 +19,9 @@ export default async function RootLayout({
   return (
     <html lang={lang}>
       <body>
-        <Providers>{children}</Providers>
+        <Providers bahtPerDollar={await getBahtPerDollar()}>
+          {children}
+        </Providers>
         <Footer lang={lang.toUpperCase()} />
       </body>
     </html>

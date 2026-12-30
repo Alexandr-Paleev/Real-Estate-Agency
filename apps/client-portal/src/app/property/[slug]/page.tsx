@@ -3,6 +3,7 @@ import { Header } from '@/components/header';
 import { Gallery } from '@/components/gallery';
 import { ListLink } from '@/components/list-link';
 import { Photo } from '@/components/photo';
+import { Price } from '@/components/price';
 import { InquiryForm } from '@/components/inquiry-form';
 import { PropertyCard } from '@/components/property-card';
 import { SaveButton } from '@/components/save-button';
@@ -145,9 +146,13 @@ export default async function PropertyPage({
             </h1>
 
             <div className="mb-8 flex flex-wrap items-center gap-3">
-              <p className="mr-auto text-3xl font-bold text-primary">
-                {formatPrice(property.price, lang)}
-              </p>
+              <div className="mr-auto">
+                <Price
+                  baht={property.price}
+                  lang={lang}
+                  className="text-3xl font-bold text-primary"
+                />
+              </div>
               <SaveButton id={property.id} lang={lang} />
               <ShareButton title={property.title} lang={lang} />
             </div>

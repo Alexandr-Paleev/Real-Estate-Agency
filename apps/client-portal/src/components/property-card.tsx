@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Photo } from '@/components/photo';
+import { Price } from '@/components/price';
 import { SaveButton } from '@/components/save-button';
 import {
   Card,
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { pagePath } from '@/lib/addresses';
 import { isSold, statusLabel, typeLabel } from '@/lib/labels';
-import { facts, formatPrice, type Property } from '@/lib/property';
+import { facts, type Property } from '@/lib/property';
 
 interface PropertyCardProps {
   property: Property;
@@ -63,9 +64,11 @@ export function PropertyCard({ property, lang, priority }: PropertyCardProps) {
             </p>
           </CardContent>
           <CardFooter className="border-t pt-4 flex justify-between items-center bg-muted/30">
-            <p className="font-bold text-xl text-primary">
-              {formatPrice(property.price, lang)}
-            </p>
+            <Price
+              baht={property.price}
+              lang={lang}
+              className="font-bold text-xl text-primary"
+            />
             <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
               {lang === 'RU'
                 ? 'Подробнее'
