@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { pagePath } from '@/lib/addresses';
+import { DEMO, inLang } from '@/lib/labels';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -175,6 +176,7 @@ export function InquiryForm({ propertyId, lang }: InquiryFormProps) {
               >
                 {t.privacy}
               </a>
+              <p className="text-sm">{inLang(DEMO, lang)}</p>
               <div className="flex gap-3">
                 <Button type="submit" disabled={mutation.isPending}>
                   {mutation.isPending ? t.sending : t.send}

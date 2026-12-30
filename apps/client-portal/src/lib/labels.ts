@@ -10,6 +10,12 @@ const STATUSES: Record<string, Texts> = {
   SOLD: { EN: 'Sold', RU: 'Продано', TH: 'ขายแล้ว' },
 };
 
+export const DEMO: Texts = {
+  EN: 'A demonstration project. These homes are not for sale.',
+  RU: 'Демонстрационный проект. Эти объекты не продаются.',
+  TH: 'โครงการสาธิต อสังหาริมทรัพย์เหล่านี้ไม่ได้มีไว้ขาย',
+};
+
 export function inLang(texts: Texts, lang: string): string;
 export function inLang(
   texts: Texts | undefined,
