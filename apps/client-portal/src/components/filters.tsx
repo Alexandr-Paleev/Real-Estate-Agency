@@ -73,6 +73,10 @@ export function Filters({ params, lang }: FiltersProps) {
           {inLang({ EN: 'Reset', RU: 'Сбросить', TH: 'ล้างตัวกรอง' }, lang)}
         </Button>
       )}
+      {/* On a wide screen the map is above the filters. */}
+      <a href="#map" className="py-2 text-sm underline md:hidden">
+        {inLang({ EN: 'On the map', RU: 'На карте', TH: 'บนแผนที่' }, lang)}
+      </a>
     </div>
   );
 }
