@@ -36,6 +36,17 @@ test('every page of the site works', async ({ context, request }) => {
     ([, address]) => new URL(address).pathname,
   );
   expect(listed.join()).toContain('/property/');
+
+  // Each property in each language. The sitemap is made from the same list, so
+  // a property that the API itself loses is not noticed here.
+  const properties: { slug: string }[] = await (
+    await request.get(`${API}/api/properties`)
+  ).json();
+  const known = ['', ...properties.map(({ slug }) => `/property/${slug}`)];
+  expect(listed.sort()).toEqual(
+    known.flatMap((page) => LANGUAGES.map((lang) => `/${lang}${page}`)).sort(),
+  );
+
   const paths = [
     ...listed,
     ...LANGUAGES.map((lang) => `/${lang}/privacy`),
