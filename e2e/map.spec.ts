@@ -13,3 +13,17 @@ test('a marker has its name in the language of the page', async ({
   await page.getByRole('link', { name: 'RU', exact: true }).click();
   await expect(page.getByTitle('Современное кондо в Патонге')).toBeVisible();
 });
+
+test('the markers come from the site itself', async ({ context, page }) => {
+  const others: string[] = [];
+  await context.route(/^https?:\/\/(?!localhost)/, (route) => {
+    others.push(new URL(route.request().url()).hostname);
+    return route.abort();
+  });
+  await page.goto('/en');
+  const marker = page.getByAltText('Marker').first();
+  await expect(marker).toBeVisible();
+  await expect(marker).not.toHaveJSProperty('naturalWidth', 0);
+  await page.waitForLoadState('networkidle');
+  expect([...new Set(others)]).toEqual(['tile.openstreetmap.org']);
+});

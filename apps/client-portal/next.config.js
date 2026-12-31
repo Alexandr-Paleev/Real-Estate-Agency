@@ -3,10 +3,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@real-estate-agency/shared'],
-  experimental: {
-    // Enable server actions if needed
-  },
   poweredByHeader: false,
   // /_next/image makes smaller only the site's own photos: with no
   // remotePatterns it refuses to fetch an address of another site. Without a

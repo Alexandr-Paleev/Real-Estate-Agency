@@ -3,22 +3,19 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import icon from 'leaflet/dist/images/marker-icon.png';
+import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
+import shadow from 'leaflet/dist/images/marker-shadow.png';
 import Link from 'next/link';
 import { isSold, statusLabel } from '@/lib/labels';
 import { pagePath } from '@/lib/addresses';
 import { formatPrice, type Property } from '@/lib/property';
 
-// Fix Leaflet icons in Next.js
-const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
-const iconRetinaUrl =
-  'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png';
-const shadowUrl =
-  'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png';
-
+// Leaflet does not find its own pictures after a build.
 const customIcon = L.icon({
-  iconUrl,
-  iconRetinaUrl,
-  shadowUrl,
+  iconUrl: icon.src,
+  iconRetinaUrl: iconRetina.src,
+  shadowUrl: shadow.src,
   iconSize: [25, 41],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
