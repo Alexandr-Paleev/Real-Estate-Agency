@@ -16,10 +16,9 @@ test('the API and the admin panel answer', async ({ page, request }) => {
 });
 
 test('every page of the site works', async ({ context, request }) => {
-  // The map's pictures are of other sites: their faults are not ours.
-  await context.route(
-    /^https:\/\/(tile\.openstreetmap\.org|unpkg\.com)\//,
-    (route) => route.abort(),
+  // The map's tiles are of another site: their faults are not ours.
+  await context.route('https://tile.openstreetmap.org/**', (route) =>
+    route.abort(),
   );
 
   // The counter of visits is the only script outside /_next/, at an address that

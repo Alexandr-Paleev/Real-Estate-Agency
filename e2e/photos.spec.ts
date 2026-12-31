@@ -22,7 +22,7 @@ test('the photos of the first page are light', async ({ page, request }) => {
   // The server makes smaller only the site's own photos.
   for (const url of [
     'https://example.com/a.png',
-    '/api/hello',
+    '/favicon.ico',
     '/images/villa_rawai.png?1',
   ]) {
     const response = await request.get('/_next/image', {
