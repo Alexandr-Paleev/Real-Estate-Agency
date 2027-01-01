@@ -13,6 +13,8 @@ describe('proxy', () => {
     ['/property/villa?lang=TH&a=1', '/th/property/villa?a=1'],
     ['/privacy', '/en/privacy'],
     ['/russia', '/en/russia'],
+    ['/RU', '/ru'],
+    ['/Ru/property/villa?a=1', '/ru/property/villa?a=1'],
   ])('sends %s to %s', (from, to) => {
     expect(open(from).get('location')).toBe(site + to);
   });
