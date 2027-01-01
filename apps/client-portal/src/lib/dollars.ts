@@ -1,10 +1,23 @@
 const RATES = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 
+const PAUSE = 10 * 60 * 1000;
+
+let pausedUntil = 0;
+
 /**
- * Baht for one dollar, from the daily rates of the European Central Bank: there
- * both are for one euro. Null without an answer: then prices are in baht only.
+ * Baht for one dollar. Null without an answer: then prices are in baht only.
+ * Next.js keeps an answer but not its absence, and every page waits for this:
+ * after a failure the bank is not asked for ten minutes.
  */
 export async function getBahtPerDollar(): Promise<number | null> {
+  if (Date.now() < pausedUntil) return null;
+  const rate = await askTheBank();
+  if (rate === null) pausedUntil = Date.now() + PAUSE;
+  return rate;
+}
+
+/** From the daily rates of the European Central Bank: both are for one euro. */
+async function askTheBank(): Promise<number | null> {
   try {
     const res = await fetch(RATES, {
       next: { revalidate: 24 * 3600 },

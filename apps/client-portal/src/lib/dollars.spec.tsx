@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BahtPerDollar, Price } from '@/components/price';
-import { getBahtPerDollar, inDollars } from './dollars';
+import { inDollars } from './dollars';
 
 // As the bank gave it on 29 December 2026.
 const RATES = `<Cube><Cube time='2026-12-29'>
@@ -11,7 +11,16 @@ const RATES = `<Cube><Cube time='2026-12-29'>
 </Cube></Cube>`;
 
 describe('the rate of the bank', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  // Afresh for each test: the module remembers a failure.
+  let getBahtPerDollar: typeof import('./dollars').getBahtPerDollar;
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ getBahtPerDollar } = await import('./dollars'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('is counted from the two rates for one euro', async () => {
     vi.stubGlobal('fetch', async () => new Response(RATES));
@@ -40,6 +49,21 @@ describe('the rate of the bank', () => {
   ])('is null after %s', async (_, answer) => {
     vi.stubGlobal('fetch', answer);
     expect(await getBahtPerDollar()).toBeNull();
+  });
+
+  it('is not asked for again for ten minutes after a failure', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => new Response('', { status: 503 }));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await getBahtPerDollar()).toBeNull();
+    fetchMock.mockImplementation(async () => new Response(RATES));
+
+    vi.advanceTimersByTime(9 * 60_000);
+    expect(await getBahtPerDollar()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(60_000);
+    expect(await getBahtPerDollar()).toBeCloseTo(33.975, 3);
   });
 
   it('is waited for two seconds at most', async () => {
