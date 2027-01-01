@@ -99,4 +99,23 @@ test('the windows of the admin panel keep the keyboard', async ({ page }) => {
     await expect.poll(() => asked.length).toBe(4);
     await expect(edit(page)).toBeVisible();
   });
+
+  await test.step('Cancel asks as Escape does', async () => {
+    const cancel = edit(page).getByRole('button', { name: 'Cancel' });
+    await cancel.click();
+    await expect.poll(() => asked.length).toBe(5);
+    await expect(edit(page)).toBeVisible();
+
+    agree = true;
+    const taken = page.waitForRequest(
+      (request) =>
+        request.method() === 'DELETE' && request.url().endsWith('/api/photos'),
+    );
+    await cancel.click();
+    await expect(edit(page)).toHaveCount(0);
+    // The photo of a form that was not saved is not kept.
+    expect((await taken).postDataJSON()).toEqual({
+      urls: ['https://photos.example/1.jpg'],
+    });
+  });
 });

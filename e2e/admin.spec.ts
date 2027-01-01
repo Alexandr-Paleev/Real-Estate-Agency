@@ -56,6 +56,7 @@ test('an edit is not saved while its photos are on their way', async ({
   await page.route('**/api/photos', () => undefined); // no answer
   await upload.setInputFiles(file);
   await expect(wait).toBeDisabled();
+  page.once('dialog', (question) => question.accept());
   await page.getByRole('button', { name: 'Cancel' }).click();
   await edit.last().click();
   await expect(save).toBeEnabled();

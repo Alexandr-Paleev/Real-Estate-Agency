@@ -44,6 +44,14 @@ export function PropertyDialog(props: PropertyDialogProps) {
       predicate: ({ state }) => state.submittedAt >= openedAt,
     }) > 0;
 
+  const close = () => {
+    if (props.isPending) return; // it is being saved already
+    const isSafe = !isDirty && !isUploading;
+    if (isSafe || confirm('Close without saving the changes?')) {
+      props.onClose();
+    }
+  };
+
   const number = (label: string, name: 'price' | 'lat' | 'lng') => (
     <label className={LABEL}>
       {label}
@@ -78,13 +86,7 @@ export function PropertyDialog(props: PropertyDialogProps) {
     <Modal
       role="dialog"
       aria-labelledby="property-dialog"
-      onEscape={() => {
-        if (props.isPending) return; // it is being saved already
-        const isSafe = !isDirty && !isUploading;
-        if (isSafe || confirm('Close without saving the changes?')) {
-          props.onClose();
-        }
-      }}
+      onEscape={close}
       className="overflow-y-auto"
     >
       <div className="bg-white rounded-lg shadow-xl max-w-2xl mx-auto my-8 p-6">
@@ -182,8 +184,9 @@ export function PropertyDialog(props: PropertyDialogProps) {
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
-              onClick={props.onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+              onClick={close}
+              disabled={props.isPending}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50"
             >
               Cancel
             </button>
