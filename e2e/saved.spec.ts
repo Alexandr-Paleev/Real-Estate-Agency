@@ -35,6 +35,16 @@ test('a visitor saves a property and shares it', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible();
   await expect(page).toHaveTitle(/\/en\/property\/[\w-]*kamala[\w-]*$/);
 
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new DOMException('Write permission denied', 'NotAllowedError');
+    };
+  });
+  await page.getByRole('button', { name: 'Link copied' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Copy it from the address bar' }),
+  ).toBeVisible();
+
   await isSaved.click();
   await page.goto('/en?saved=1');
   await expect(cards).toHaveCount(0);
