@@ -1,11 +1,14 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { editPropertySchema } from '@real-estate-agency/db';
+import { del } from '@vercel/blob';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminGuard } from '../common/auth/admin.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import type { PrismaService } from '../prisma.service';
 import { PropertiesController } from './properties.controller';
 import { PropertiesService } from './properties.service';
+
+vi.mock('@vercel/blob', () => ({ del: vi.fn() }));
 
 const input = {
   title: { EN: 'New title', RU: 'Новое название', TH: '' },
@@ -122,6 +125,30 @@ describe('editing a whole property', () => {
     ).toEqual(['EN title', 'RU title', 'EN description']);
     // Links to the page keep working.
     expect(data).not.toHaveProperty('slug');
+  });
+
+  it('deletes the uploaded photos that were taken out', async () => {
+    const photo = (name: string) =>
+      `https://store1.public.blob.vercel-storage.com/property-${name}.jpg`;
+    const prisma = {
+      property: {
+        count: async () => 1,
+        findUnique: async () => ({
+          plan: photo('plan'),
+          images: [{ url: photo('kept') }, { url: photo('out') }],
+        }),
+        update: async () => ({ slug: 'villa-rawai' }),
+        findMany: async () => [],
+      },
+      propertyImage: { findMany: async () => [{ url: photo('kept') }] },
+    };
+    await new PropertiesController(
+      new PropertiesService(prisma as unknown as PrismaService),
+    ).replace('p1', { ...input, images: [photo('kept')] });
+    expect(del).toHaveBeenCalledExactlyOnceWith(
+      [photo('plan'), photo('out')],
+      expect.anything(),
+    );
   });
 
   it('refreshes the list and the page on the portal', async () => {

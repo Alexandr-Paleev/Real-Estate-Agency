@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { INPUT, LABEL } from './property-dialog';
 import { getToken } from './session';
 
@@ -36,6 +37,20 @@ async function toSmallJpeg(file: File): Promise<Blob> {
   );
 }
 
+/** The API deletes only those of them that no property has. */
+function deleteUnused(urls: string[]) {
+  if (!urls.length) return;
+  fetch(`${API_URL}/api/photos`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${getToken()}`,
+    },
+    body: JSON.stringify({ urls }),
+    keepalive: true, // the page can be closed right after the form
+  }).catch(() => undefined); // nothing the admin could do about it
+}
+
 interface PhotoUploadProps {
   label: string;
   multiple?: boolean;
@@ -44,6 +59,17 @@ interface PhotoUploadProps {
 }
 
 export function PhotoUpload(props: PhotoUploadProps) {
+  const uploaded = useRef<string[]>([]);
+  const isClosed = useRef(false);
+  useEffect(() => {
+    isClosed.current = false; // StrictMode runs this twice
+    return () => {
+      isClosed.current = true;
+      // Saved or not: the form can lose a photo in both.
+      deleteUnused(uploaded.current);
+    };
+  }, []);
+
   const mutation = useMutation({
     mutationKey: ['photo'], // The dialog's button waits for it.
     mutationFn: async (files: File[]) => {
@@ -60,6 +86,8 @@ export function PhotoUpload(props: PhotoUploadProps) {
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.message);
+        if (isClosed.current) return deleteUnused([body.url]);
+        uploaded.current.push(body.url);
         props.onUploaded(body.url);
       }
     },

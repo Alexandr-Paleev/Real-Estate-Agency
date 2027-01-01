@@ -1,20 +1,25 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { inLang } from '@/lib/labels';
 import type { Property } from '@/lib/property';
 
 // As high as the map: the page does not jump when the map comes.
-const Loading = () => (
+const Loading = ({ lang }: { lang: string }) => (
   <div className="h-[400px] w-full bg-slate-100 animate-pulse rounded-xl mb-8 flex items-center justify-center text-muted-foreground">
-    Loading map...
+    {inLang(
+      {
+        EN: 'Loading map...',
+        RU: 'Карта загружается...',
+        TH: 'กำลังโหลดแผนที่...',
+      },
+      lang,
+    )}
   </div>
 );
 
-const MapComponent = dynamic(() => import('./map-component'), {
-  ssr: false,
-  loading: Loading,
-});
+// Leaflet needs a browser. The server never comes to it: see isNear below.
+const MapComponent = lazy(() => import('./map-component'));
 
 interface MapWrapperProps {
   properties: Property[];
@@ -44,9 +49,11 @@ export default function MapWrapper({ properties, lang }: MapWrapperProps) {
     // The margin is for the page's header, which stays on the screen.
     <div ref={place} id="map" className="order-last mt-8 scroll-mt-20 md:mt-0">
       {isNear ? (
-        <MapComponent properties={properties} lang={lang} />
+        <Suspense fallback={<Loading lang={lang} />}>
+          <MapComponent properties={properties} lang={lang} />
+        </Suspense>
       ) : (
-        <Loading />
+        <Loading lang={lang} />
       )}
     </div>
   );

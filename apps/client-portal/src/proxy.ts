@@ -3,11 +3,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 /**
  * Gives each language its own address: /ru/privacy is the page /privacy with
  * lang=RU. An address without a language, or an old one with ?lang=RU, is sent
- * to the one that has it.
+ * to the one that has it, and /RU/privacy to /ru/privacy.
  */
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
-  const [, lang, path] = /^\/(en|ru|th)(\/.*)?$/.exec(url.pathname) ?? [];
+  const [, typed, path] = /^\/(en|ru|th)(\/.*)?$/i.exec(url.pathname) ?? [];
+  const lang = typed?.toLowerCase();
 
   if (!lang) {
     // Not a page: Vercel's counter sends a visit, to an address new in each build.
@@ -17,6 +18,11 @@ export function proxy(request: NextRequest) {
     url.searchParams.delete('lang');
     const page = url.pathname === '/' ? '' : url.pathname;
     url.pathname = `/${['ru', 'th'].includes(old) ? old : 'en'}${page}`;
+    return NextResponse.redirect(url);
+  }
+
+  if (lang !== typed) {
+    url.pathname = `/${lang}${path ?? ''}`;
     return NextResponse.redirect(url);
   }
 

@@ -1,14 +1,19 @@
-import { put } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminGuard } from '../common/auth/admin.guard';
+import type { PrismaService } from '../prisma.service';
 import { PhotosController } from './photos.controller';
 
-vi.mock('@vercel/blob', () => ({ put: vi.fn() }));
+vi.mock('@vercel/blob', () => ({ del: vi.fn(), put: vi.fn() }));
 
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 
 describe('uploading a photo', () => {
-  const controller = new PhotosController();
+  const prisma = {
+    propertyImage: { findMany: async () => [] },
+    property: { findMany: async () => [] },
+  } as unknown as PrismaService;
+  const controller = new PhotosController(prisma);
 
   beforeEach(() => {
     vi.stubEnv('BLOB_STORE_ID', 'store_test');
@@ -51,6 +56,14 @@ describe('uploading a photo', () => {
     await expect(controller.upload(jpeg)).rejects.toMatchObject({
       status: 503,
     });
+  });
+
+  it('takes back what a closed form has uploaded', async () => {
+    const url = 'https://store1.public.blob.vercel-storage.com/property-a1.jpg';
+    await expect(controller.removeUnused({ urls: [url] })).resolves.toEqual({
+      ok: true,
+    });
+    expect(del).toHaveBeenCalledWith([url], expect.anything());
   });
 
   it('is for the admin only', () => {

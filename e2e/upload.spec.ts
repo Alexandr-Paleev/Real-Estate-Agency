@@ -3,7 +3,12 @@ import { expect, test } from '@playwright/test';
 test('the admin uploads photos and a floor plan', async ({ page }) => {
   // The storage is Vercel's: here only what the browser sends to the API.
   const sent: Buffer[] = [];
+  const notNeeded: string[] = [];
   await page.route('**/api/photos', async (route) => {
+    if (route.request().method() === 'DELETE') {
+      notNeeded.push(...route.request().postDataJSON().urls);
+      return route.fulfill({ json: { ok: true } });
+    }
     sent.push(route.request().postDataBuffer() ?? Buffer.alloc(0));
     const url = `https://photos.example/${sent.length}.jpg`;
     await route.fulfill({ json: { url } });
@@ -39,6 +44,10 @@ test('the admin uploads photos and a floor plan', async ({ page }) => {
   );
   await page.getByRole('button', { name: 'Save Changes' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
+  // All it uploaded: the API knows which of them the property has now.
+  await expect
+    .poll(() => notNeeded.sort())
+    .toEqual([1, 2, 3].map((n) => `https://photos.example/${n}.jpg`));
   await page.goto('/en/property/villa-rawai');
   const plan = page.getByRole('link', { name: 'Floor plan' });
   await expect(plan).toHaveAttribute('href', 'https://photos.example/3.jpg');

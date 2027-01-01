@@ -2,16 +2,26 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Post,
   ServiceUnavailableException,
   UseGuards,
+  UsePipes,
 } from '@nestjs/common';
 import { put } from '@vercel/blob';
+import { z } from 'zod';
 import { AdminGuard } from '../common/auth/admin.guard';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { PrismaService } from '../prisma.service';
+import { deleteUnusedPhotos } from './delete-unused-photos';
+
+const photosSchema = z.object({ urls: z.array(z.string()).max(100) });
 
 @Controller('photos')
 @UseGuards(AdminGuard)
 export class PhotosController {
+  constructor(private prisma: PrismaService) {}
+
   /** Stores a JPEG, which is the whole body, and answers with its address. */
   @Post()
   async upload(@Body() photo: unknown) {
@@ -32,5 +42,13 @@ export class PhotosController {
       contentType: 'image/jpeg',
     });
     return { url };
+  }
+
+  /** For a form that is closed: what it uploaded and no property took. */
+  @Delete()
+  @UsePipes(new ZodValidationPipe(photosSchema))
+  async removeUnused(@Body() { urls }: z.infer<typeof photosSchema>) {
+    await deleteUnusedPhotos(this.prisma, urls);
+    return { ok: true };
   }
 }
