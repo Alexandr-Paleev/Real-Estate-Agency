@@ -26,7 +26,7 @@ function setup() {
     property,
     inquiry: { deleteMany },
     translation: { deleteMany },
-    propertyImage: { deleteMany },
+    propertyImage: { findMany: async () => [], deleteMany },
     $queryRaw: vi.fn().mockResolvedValue([stored]),
     $transaction: (work: (client: unknown) => unknown) => work(prisma),
   };

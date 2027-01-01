@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
+import { deleteUnusedPhotos } from '../photos/delete-unused-photos';
 import { PrismaService } from '../prisma.service';
 import { Property, Translation } from '@prisma/client';
 import type {
@@ -150,11 +151,15 @@ export class PropertiesService {
   }
 
   /**
-   * The slug stays: links to the page keep working. Says whether the site was
-   * refreshed.
+   * The slug stays: links to the page keep working. Uploaded photos that are
+   * taken out are deleted. Says whether the site was refreshed.
    */
   async replace(id: string, input: EditPropertyFormData) {
     const { title, description, images, ...rest } = input;
+    const before = await this.prisma.property.findUnique({
+      where: { id },
+      select: { plan: true, images: { select: { url: true } } },
+    });
     const { slug } = await this.prisma.property.update({
       where: { id },
       data: {
@@ -169,7 +174,13 @@ export class PropertiesService {
         },
       },
     });
-    return this.revalidate(['properties', `property-${slug}`]);
+    const refreshed = await this.revalidate(['properties', `property-${slug}`]);
+    // The site is asked first to drop the page that shows them.
+    await deleteUnusedPhotos(this.prisma, [
+      before?.plan,
+      ...(before?.images ?? []).map(({ url }) => url),
+    ]);
+    return refreshed;
   }
 
   async exists(id: string) {
@@ -232,14 +243,17 @@ export class PropertiesService {
   /**
    * Deletes a property with all that belongs to it, or nothing: when it has
    * another number of inquiries than the admin agreed to, the answer is a 409
-   * with that number. Says whether the site was refreshed.
+   * with that number. Its uploaded photos go too. Says whether the site was
+   * refreshed.
    */
   async remove(id: string, agreedInquiries: number) {
-    const slug = await this.prisma.$transaction(async (tx) => {
+    const { slug, photos } = await this.prisma.$transaction(async (tx) => {
       // The lock holds back an inquiry sent at this moment: it is either
       // counted below or finds no property.
-      const [property] = await tx.$queryRaw<{ slug: string }[]>`
-        SELECT slug FROM "Property" WHERE id = ${id} FOR UPDATE`;
+      const [property] = await tx.$queryRaw<
+        { slug: string; plan: string | null }[]
+      >`
+        SELECT slug, plan FROM "Property" WHERE id = ${id} FOR UPDATE`;
       if (!property) throw new NotFoundException('Property not found');
 
       const { count } = await tx.inquiry.deleteMany({
@@ -250,11 +264,20 @@ export class PropertiesService {
         throw new ConflictException({ inquiries: count });
       }
       await tx.translation.deleteMany({ where: { entityId: id } });
+      const images = await tx.propertyImage.findMany({
+        where: { propertyId: id },
+        select: { url: true },
+      });
       await tx.propertyImage.deleteMany({ where: { propertyId: id } });
       await tx.property.delete({ where: { id } });
-      return property.slug;
+      return {
+        slug: property.slug,
+        photos: [property.plan, ...images.map(({ url }) => url)],
+      };
     });
-    return this.revalidate(['properties', `property-${slug}`]);
+    const refreshed = await this.revalidate(['properties', `property-${slug}`]);
+    await deleteUnusedPhotos(this.prisma, photos);
+    return refreshed;
   }
 
   /**
