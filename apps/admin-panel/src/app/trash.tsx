@@ -25,6 +25,12 @@ export function Trash({ onRestored, onLogOut }: TrashProps) {
       headers: { Authorization: `Bearer ${getToken()}` },
     });
     if (res.status === 401) onLogOut('Your login has ended. Log in again.');
+    // Of one property, not of the list.
+    if (path && res.status === 404) {
+      throw new Error(
+        'This property is no longer in the trash: it was already restored, or its 30 days are over.',
+      );
+    }
     if (!res.ok) throw new Error('The trash did not answer. Try again.');
     return res.json();
   };
