@@ -79,7 +79,7 @@ export class InquiriesController {
   @UsePipes(new ZodValidationPipe(inquirySchema))
   async create(@Body() body: InquiryFormData) {
     const property = await this.prisma.property.findUnique({
-      where: { id: body.propertyId },
+      where: { id: body.propertyId, deletedAt: null },
       select: { id: true },
     });
     if (!property) throw new NotFoundException('Property not found');

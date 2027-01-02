@@ -154,7 +154,7 @@ function InquiryCard({
           onClose={() => setIsDeleting(false)}
           onLogOut={onLogOut}
         >
-          From {inquiry.name}, {inquiry.contact}.
+          From {inquiry.name}, {inquiry.contact}. This cannot be undone.
         </DeleteDialog>
       )}
     </li>
