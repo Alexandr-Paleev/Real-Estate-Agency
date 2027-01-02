@@ -17,19 +17,11 @@ function setup() {
   const property = {
     create: vi.fn().mockResolvedValue(stored),
     update: vi.fn().mockResolvedValue(stored),
-    delete: vi.fn(),
+    updateManyAndReturn: vi.fn().mockResolvedValue([stored]),
     findUnique: vi.fn().mockResolvedValue(null),
     count: vi.fn().mockResolvedValue(1),
   };
-  const deleteMany = vi.fn().mockResolvedValue({ count: 0 });
-  const prisma = {
-    property,
-    inquiry: { deleteMany },
-    translation: { deleteMany },
-    propertyImage: { findMany: async () => [], deleteMany },
-    $queryRaw: vi.fn().mockResolvedValue([stored]),
-    $transaction: (work: (client: unknown) => unknown) => work(prisma),
-  };
+  const prisma = { property };
   const controller = new PropertiesController(
     new PropertiesService(prisma as unknown as PrismaService),
   );
@@ -38,7 +30,7 @@ function setup() {
 
 type Setup = ReturnType<typeof setup>;
 const ACTIONS: [
-  'create' | 'update' | 'delete',
+  'create' | 'update' | 'updateManyAndReturn',
   (controller: Setup['controller']) => Promise<unknown>,
 ][] = [
   ['create', (c) => c.create({ ...input, imageUrl: 'https://example.com/1' })],
@@ -51,7 +43,7 @@ const ACTIONS: [
         images: ['https://example.com/1'],
       }),
   ],
-  ['delete', (c) => c.remove('p1')],
+  ['updateManyAndReturn', (c) => c.remove('p1')], // into the trash
 ];
 
 describe.each(ACTIONS)('the answer to a %s', (write, act) => {

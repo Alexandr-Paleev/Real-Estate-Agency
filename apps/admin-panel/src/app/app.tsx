@@ -7,6 +7,7 @@ import { EditProperty } from './edit-property';
 import { Login } from './login';
 import { forgetToken, getToken } from './session';
 import { Inquiries } from './inquiries';
+import { Trash } from './trash';
 
 interface Property {
   id: string;
@@ -26,11 +27,15 @@ const fetchProperties = async (): Promise<Property[]> => {
   return res.json();
 };
 
+const VIEWS = ['Properties', 'Inquiries', 'Trash'] as const;
+
 export function App() {
   const queryClient = useQueryClient();
-  const [view, setView] = useState<'Properties' | 'Inquiries'>('Properties');
+  const [view, setView] = useState<(typeof VIEWS)[number]>('Properties');
   const [loggedIn, setLoggedIn] = useState(() => getToken() !== null);
   const [notice, setNotice] = useState('');
+  // Of the last change.
+  const [refreshed, setRefreshed] = useState(true);
 
   const logOut = (reason: string) => {
     forgetToken();
@@ -56,7 +61,7 @@ export function App() {
   return (
     <>
       <nav className="bg-gray-900 px-4 sm:px-6 lg:px-8 flex gap-2">
-        {(['Properties', 'Inquiries'] as const).map((name) => (
+        {VIEWS.map((name) => (
           <button
             key={name}
             onClick={() => setView(name)}
@@ -67,21 +72,34 @@ export function App() {
           </button>
         ))}
       </nav>
-      {view === 'Properties' ? (
-        <Properties onLogOut={logOut} />
-      ) : (
-        <Inquiries onLogOut={logOut} />
+      {/* Not falsy: an API older than this panel does not say it. */}
+      {refreshed === false && (
+        <p role="alert" className="bg-amber-100 p-4 text-sm text-amber-900">
+          Saved. The site did not refresh: it can show the old data for about an
+          hour.
+        </p>
+      )}
+      {view === 'Properties' && (
+        <Properties onSaved={setRefreshed} onLogOut={logOut} />
+      )}
+      {view === 'Inquiries' && <Inquiries onLogOut={logOut} />}
+      {view === 'Trash' && (
+        <Trash onRestored={setRefreshed} onLogOut={logOut} />
       )}
     </>
   );
 }
 
-function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
+interface PropertiesProps {
+  /** With false when the site did not take the change. */
+  onSaved: (refreshed: boolean) => void;
+  onLogOut: (reason: string) => void;
+}
+
+function Properties({ onSaved, onLogOut }: PropertiesProps) {
   const [editedId, setEditedId] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<Property | null>(null);
   const [isAdding, setIsAdding] = useState(false);
-  // Of the last change.
-  const [refreshed, setRefreshed] = useState(true);
 
   const {
     data: properties,
@@ -133,16 +151,6 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
       </header>
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
-          {/* Not falsy: an API older than this panel does not say it. */}
-          {refreshed === false && (
-            <p
-              role="alert"
-              className="mb-4 rounded-md bg-amber-100 p-4 text-sm text-amber-900"
-            >
-              Saved. The site did not refresh: it can show the old data for
-              about an hour.
-            </p>
-          )}
           <div className="bg-white shadow overflow-x-auto sm:rounded-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -205,7 +213,7 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
       {isAdding && (
         <AddProperty
           onClose={() => setIsAdding(false)}
-          onSaved={setRefreshed}
+          onSaved={onSaved}
           onLogOut={onLogOut}
         />
       )}
@@ -214,7 +222,7 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
         <EditProperty
           id={editedId}
           onClose={() => setEditedId(null)}
-          onSaved={setRefreshed}
+          onSaved={onSaved}
           onLogOut={onLogOut}
         />
       )}
@@ -224,11 +232,11 @@ function Properties({ onLogOut }: { onLogOut: (reason: string) => void }) {
           heading="Delete the property?"
           path={`properties/${deleted.id}`}
           onClose={() => setDeleted(null)}
-          onDeleted={setRefreshed}
+          onDeleted={onSaved}
           onLogOut={onLogOut}
         >
-          {deleted.title}, with its texts and the list of its photos. Its page
-          on the site stops working.
+          {deleted.title} leaves the site and goes to the trash. It can be
+          restored for 30 days, then it is erased with its photos and inquiries.
         </DeleteDialog>
       )}
     </div>

@@ -1,12 +1,8 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { deleteUnusedPhotos } from '../photos/delete-unused-photos';
 import { PrismaService } from '../prisma.service';
-import { Property, Translation } from '@prisma/client';
+import type { Prisma, Property, Translation } from '@prisma/client';
 import type {
   EditPropertyFormData,
   NewPropertyFormData,
@@ -15,6 +11,10 @@ import type {
 
 // The first photo is the main one on the site.
 const PHOTOS = { orderBy: { position: 'asc' } } as const;
+
+const TRASH_TIME = 30 * 24 * 60 * 60 * 1000;
+/** What was deleted before this has had its time in the trash. */
+const trashStart = () => new Date(Date.now() - TRASH_TIME);
 
 /** The rows to store. An empty text gets none: the site falls back to EN. */
 const translationRows = ({
@@ -38,6 +38,7 @@ export class PropertiesService {
 
   async findAll(lang = 'EN') {
     const properties = await this.prisma.property.findMany({
+      where: { deletedAt: null },
       // Postgres returns rows in no fixed order: an edit would move one.
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       include: {
@@ -76,7 +77,7 @@ export class PropertiesService {
 
   async findBySlug(slug: string, lang = 'EN') {
     const property = await this.prisma.property.findUnique({
-      where: { slug },
+      where: { slug, deletedAt: null },
       include: {
         translations: true,
         images: PHOTOS,
@@ -114,6 +115,7 @@ export class PropertiesService {
         .replace(/[^a-z0-9]+/g, '-')
         .slice(0, 80)
         .replace(/^-|-$/g, '') || 'property';
+    // One in the trash keeps its slug: it may come back.
     const taken = await this.prisma.property.findUnique({ where: { slug } });
     return taken ? `${slug}-${randomBytes(3).toString('hex')}` : slug;
   }
@@ -121,7 +123,7 @@ export class PropertiesService {
   /** Everything the edit form shows, with an empty text where none is stored. */
   async findForEdit(id: string) {
     const property = await this.prisma.property.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       include: { translations: true, images: PHOTOS },
     });
     if (!property) return null;
@@ -184,7 +186,8 @@ export class PropertiesService {
   }
 
   async exists(id: string) {
-    return (await this.prisma.property.count({ where: { id } })) > 0;
+    const where = { id, deletedAt: null };
+    return (await this.prisma.property.count({ where })) > 0;
   }
 
   async update(
@@ -240,44 +243,65 @@ export class PropertiesService {
     return updatedProperty;
   }
 
-  /**
-   * Deletes a property with all that belongs to it, or nothing: when it has
-   * another number of inquiries than the admin agreed to, the answer is a 409
-   * with that number. Its uploaded photos go too. Says whether the site was
-   * refreshed.
-   */
-  async remove(id: string, agreedInquiries: number) {
-    const { slug, photos } = await this.prisma.$transaction(async (tx) => {
-      // The lock holds back an inquiry sent at this moment: it is either
-      // counted below or finds no property.
-      const [property] = await tx.$queryRaw<
-        { slug: string; plan: string | null }[]
-      >`
-        SELECT slug, plan FROM "Property" WHERE id = ${id} FOR UPDATE`;
-      if (!property) throw new NotFoundException('Property not found');
+  /** Into the trash. Says whether the site was refreshed. */
+  remove(id: string) {
+    return this.move({ id, deletedAt: null }, new Date());
+  }
 
-      const { count } = await tx.inquiry.deleteMany({
-        where: { propertyId: id },
-      });
-      // Thrown inside the transaction: the inquiries come back.
-      if (count !== agreedInquiries) {
-        throw new ConflictException({ inquiries: count });
-      }
-      await tx.translation.deleteMany({ where: { entityId: id } });
-      const images = await tx.propertyImage.findMany({
-        where: { propertyId: id },
-        select: { url: true },
-      });
-      await tx.propertyImage.deleteMany({ where: { propertyId: id } });
-      await tx.property.delete({ where: { id } });
-      return {
-        slug: property.slug,
-        photos: [property.plan, ...images.map(({ url }) => url)],
-      };
+  /** Back to the site, as it was. Says whether the site was refreshed. */
+  restore(id: string) {
+    return this.move({ id, deletedAt: { gt: trashStart() } }, null);
+  }
+
+  private async move(where: Prisma.PropertyWhereInput, deletedAt: Date | null) {
+    // One query: of two at the same moment the second finds nothing.
+    const [property] = await this.prisma.property.updateManyAndReturn({
+      where,
+      data: { deletedAt },
+      select: { slug: true },
     });
-    const refreshed = await this.revalidate(['properties', `property-${slug}`]);
-    await deleteUnusedPhotos(this.prisma, photos);
-    return refreshed;
+    if (!property) throw new NotFoundException('Property not found');
+    return this.revalidate(['properties', `property-${property.slug}`]);
+  }
+
+  async findTrash() {
+    const properties = await this.prisma.property.findMany({
+      where: { deletedAt: { gt: trashStart() } },
+      orderBy: { deletedAt: 'desc' },
+      select: {
+        id: true,
+        deletedAt: true,
+        translations: { where: { lang: 'EN', field: 'title' } },
+      },
+    });
+    return properties.map(({ id, deletedAt, translations }) => ({
+      id,
+      title: translations[0]?.content ?? '',
+      restorableUntil: new Date(Number(deletedAt) + TRASH_TIME),
+    }));
+  }
+
+  /**
+   * Erases what has been in the trash for 30 days. The database deletes the
+   * texts, photos and inquiries with it. Does not throw: the list of
+   * properties, which calls it, must come anyway.
+   */
+  async eraseOld() {
+    try {
+      const where = { deletedAt: { lte: trashStart() } };
+      const old = await this.prisma.property.findMany({
+        where,
+        select: { plan: true, images: { select: { url: true } } },
+      });
+      if (!old.length) return;
+      await this.prisma.property.deleteMany({ where });
+      await deleteUnusedPhotos(
+        this.prisma,
+        old.flatMap(({ plan, images }) => [plan, ...images.map((i) => i.url)]),
+      );
+    } catch (error) {
+      console.error('Failed to erase old properties:', error);
+    }
   }
 
   /**

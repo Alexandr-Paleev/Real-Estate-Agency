@@ -28,7 +28,9 @@ export class PropertiesController {
   constructor(private readonly propertiesService: PropertiesService) {}
 
   @Get()
-  findAll(@Query('lang') lang: string) {
+  async findAll(@Query('lang') lang: string) {
+    // Here, as this list is read every day: no timer is needed.
+    await this.propertiesService.eraseOld();
     return this.propertiesService.findAll(lang);
   }
 
@@ -81,17 +83,9 @@ export class PropertiesController {
     return this.propertiesService.update(id, body, lang);
   }
 
-  /** `inquiries`: how many inquiries the admin agreed to delete with it. */
   @Delete(':id')
   @UseGuards(AdminGuard)
-  async remove(
-    @Param('id') id: string,
-    @Query('inquiries') inquiries?: string,
-  ) {
-    const agreed = Number(inquiries ?? 0);
-    return {
-      ok: true,
-      refreshed: await this.propertiesService.remove(id, agreed),
-    };
+  async remove(@Param('id') id: string) {
+    return { ok: true, refreshed: await this.propertiesService.remove(id) };
   }
 }

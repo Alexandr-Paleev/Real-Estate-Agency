@@ -17,6 +17,7 @@ model Property {
   type      String   // could be Enum
   status    String   // could be Enum
   createdAt DateTime @default(now()) // the order of the list
+  deletedAt DateTime? // in the trash since then, null on the site
 
   // The facts: null where they are not filled in.
   bedrooms  Int?
@@ -37,7 +38,7 @@ model Property {
 model Inquiry {
   id         String   @id @default(uuid())
   propertyId String
-  property   Property @relation(fields: [propertyId], references: [id])
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   name       String
   contact    String   // free text: a phone, an e-mail or a messenger
   message    String
@@ -50,7 +51,7 @@ model PropertyImage {
   url        String
   position   Int      @default(0) // the photo with the lowest is the main one
   propertyId String
-  property   Property @relation(fields: [propertyId], references: [id])
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }
 
 model Agent {
@@ -68,5 +69,5 @@ model Translation {
   field      String   // e.g., 'title', 'description'
   content    String
   
-  property   Property? @relation(fields: [entityId], references: [id])
+  property   Property? @relation(fields: [entityId], references: [id], onDelete: Cascade)
 }
